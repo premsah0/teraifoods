@@ -1,0 +1,144 @@
+{% load static %}
+<aside class="sidebar" id="admin-sidebar" aria-label="Administration sidebar">
+  <a href="{% url 'backoffice:dashboard' %}" class="sidebar-brand" aria-label="Terai Food dashboard">
+    <img src="{% static 'web/images/terai_food_logo.png' %}" alt="Terai Food">
+  </a>
+  <button type="button" class="pin-button" aria-pressed="false" title="Keep sidebar open">
+    {% include 'web/backoffice/icon.html' with name='panel' %}
+    <span class="sidebar-label pin-label">Keep sidebar open</span>
+  </button>
+  <div class="nav-caption sidebar-label">COMMERCE &amp; ORDERS</div>
+  <nav aria-label="Main navigation">
+    <a href="{% url 'backoffice:dashboard' %}" class="nav-item {% if active_page == 'overview' %}active{% endif %}" {% if active_page == 'overview' %}aria-current="page"{% endif %} title="Overview">
+      {% include 'web/backoffice/icon.html' with name='grid' %}
+      <span class="sidebar-label">Overview</span>
+    </a>
+    <a href="/admin/orders/" class="nav-item {% if active_page == 'orders' %}active{% endif %}" {% if active_page == 'orders' %}aria-current="page"{% endif %} title="Orders">
+      {% include 'web/backoffice/icon.html' with name='bag' %}
+      <span class="sidebar-label">Orders</span>
+    </a>
+    <a href="/admin/bulk-orders/" class="nav-item {% if active_page == 'bulk-orders' or active_page == 'bulk_orders' %}active{% endif %}" {% if active_page == 'bulk-orders' or active_page == 'bulk_orders' %}aria-current="page"{% endif %} title="Bulk Order Inquiries">
+      {% include 'web/backoffice/icon.html' with name='file' %}
+      <span class="sidebar-label">Bulk Inquiries</span>
+    </a>
+    <a href="{% url 'backoffice:pos' %}" class="nav-item {% if active_page == 'pos' %}active{% endif %}" {% if active_page == 'pos' %}aria-current="page"{% endif %} title="POS">
+      {% include 'web/backoffice/icon.html' with name='pos' %}
+      <span class="sidebar-label">POS</span>
+    </a>
+
+    <div class="nav-caption sidebar-label" style="margin-top: 10px;">CATALOG MANAGEMENT</div>
+    <a href="{% url 'products:index' %}" class="nav-item {% if active_page == 'products' %}active{% endif %}" {% if active_page == 'products' %}aria-current="page"{% endif %} title="Products">
+      {% include 'web/backoffice/icon.html' with name='box' %}
+      <span class="sidebar-label">Products</span>
+    </a>
+    <a href="{% url 'package-new' %}" class="nav-item {% if active_page == 'packages' %}active{% endif %}" title="Product packages">
+      {% include 'web/backoffice/icon.html' with name='box' %}
+      <span class="sidebar-label">Product Packages</span>
+    </a>
+    {% if perms.catalog.view_category %}
+    <a href="{% url 'catalog:index' %}" class="nav-item {% if active_page == 'categories' %}active{% endif %}" {% if active_page == 'categories' %}aria-current="page"{% endif %} title="Categories">
+      {% include 'web/backoffice/icon.html' with name='grid' %}
+      <span class="sidebar-label">Categories</span>
+    </a>
+    {% endif %}
+    {% if perms.delivery.view_weightband %}
+    <a href="{% url 'delivery:settings' %}" class="nav-item {% if active_page == 'delivery' %}active{% endif %}" title="UK delivery">
+      {% include 'web/backoffice/icon.html' with name='box' %}
+      <span class="sidebar-label">UK Delivery Rates</span>
+    </a>
+    {% endif %}
+
+    {% if perms.shopify_integration.view_shopifycatalogueproduct or perms.shopify_integration.view_shopifyconnection or perms.shopify_integration.view_shopifysyncjob or perms.catalog.view_order %}
+    <div class="nav-caption sidebar-label" style="margin-top: 10px;">SHOPIFY SALES CHANNEL</div>
+    {% if perms.shopify_integration.view_shopifycatalogueproduct %}
+    <a href="{% url 'admin:shopify_integration_shopifycatalogueproduct_changelist' %}" class="nav-item" title="Shopify products: preview, sync drafts and explicitly publish">
+      {% include 'web/backoffice/icon.html' with name='box' %}
+      <span class="sidebar-label">Shopify Products</span>
+    </a>
+    {% endif %}
+    {% if perms.catalog.view_order %}
+    <a href="/admin/orders/?channel=shopify" class="nav-item" title="Imported Shopify orders">
+      {% include 'web/backoffice/icon.html' with name='bag' %}
+      <span class="sidebar-label">Shopify Orders</span>
+    </a>
+    {% endif %}
+    {% if perms.shopify_integration.view_shopifyconnection %}
+    <a href="{% url 'admin:shopify_integration_shopifyconnection_changelist' %}" class="nav-item" title="Shopify connection and import settings">
+      {% include 'web/backoffice/icon.html' with name='settings' %}
+      <span class="sidebar-label">Shopify Settings</span>
+    </a>
+    {% endif %}
+    {% if perms.shopify_integration.view_shopifysyncjob %}
+    <a href="{% url 'admin:shopify_integration_shopifysyncjob_changelist' %}" class="nav-item" title="Shopify synchronization status and errors">
+      {% include 'web/backoffice/icon.html' with name='file' %}
+      <span class="sidebar-label">Shopify Sync Jobs</span>
+    </a>
+    {% endif %}
+    {% endif %}
+
+    <div class="nav-caption sidebar-label" style="margin-top: 10px;">STORE CONTENT &amp; SUPPORT</div>
+    {% if perms.cms.view_banner and perms.cms.view_informationblock %}
+    <a href="{% url 'cms:dashboard' %}" class="nav-item {% if active_page == 'cms' %}active{% endif %}" title="Website content">
+      {% include 'web/backoffice/icon.html' with name='file' %}
+      <span class="sidebar-label">Hero &amp; Banners</span>
+    </a>
+    {% endif %}
+    {% if perms.cms.view_contactsettings %}
+    <a href="{% url 'cms:contact-settings' %}" class="nav-item {% if active_page == 'contact-settings' %}active{% endif %}" title="Contact settings & social links">
+      {% include 'web/backoffice/icon.html' with name='settings' %}
+      <span class="sidebar-label">Contact &amp; Social Links</span>
+    </a>
+    {% endif %}
+    {% if perms.cms.view_faqitem %}
+    <a href="{% url 'cms:faqs-index' %}" class="nav-item {% if active_page == 'faqs' %}active{% endif %}" title="Contact FAQs">
+      {% include 'web/backoffice/icon.html' with name='file' %}
+      <span class="sidebar-label">Contact FAQs</span>
+    </a>
+    {% endif %}
+    {% if perms.cms.view_contacthub %}
+    <a href="{% url 'cms:hubs-index' %}" class="nav-item {% if active_page == 'hubs' %}active{% endif %}" title="Delivery map locations">
+      {% include 'web/backoffice/icon.html' with name='grid' %}
+      <span class="sidebar-label">Delivery Map Hubs</span>
+    </a>
+    {% endif %}
+    {% if perms.cms.view_contactinquiry %}
+    <a href="{% url 'cms:inquiries-index' %}" class="nav-item {% if active_page == 'inquiries' %}active{% endif %}" title="Customer support enquiries">
+      {% include 'web/backoffice/icon.html' with name='users' %}
+      <span class="sidebar-label">Customer Enquiries</span>
+    </a>
+    {% endif %}
+
+    <div class="nav-caption sidebar-label" style="margin-top: 10px;">ANALYTICS &amp; SETTINGS</div>
+    <a href="{% url 'backoffice:customers' %}" class="nav-item {% if active_page == 'customers' %}active{% endif %}" {% if active_page == 'customers' %}aria-current="page"{% endif %} title="Customers">
+      {% include 'web/backoffice/icon.html' with name='users' %}
+      <span class="sidebar-label">Customers</span>
+    </a>
+    <a href="{% url 'backoffice:analytics' %}" class="nav-item {% if active_page == 'analytics' %}active{% endif %}" {% if active_page == 'analytics' %}aria-current="page"{% endif %} title="Web Analytics">
+      {% include 'web/backoffice/icon.html' with name='analytics' %}
+      <span class="sidebar-label">Web Analytics</span>
+    </a>
+    <a href="{% url 'backoffice:site-settings' %}" class="nav-item {% if active_page == 'settings' %}active{% endif %}" {% if active_page == 'settings' %}aria-current="page"{% endif %} title="Site Settings">
+      {% include 'web/backoffice/icon.html' with name='settings' %}
+      <span class="sidebar-label">Site Settings</span>
+    </a>
+    <a href="{% url 'backoffice:pricing-tier-groups' %}" class="nav-item {% if active_page == 'pricing' %}active{% endif %}" {% if active_page == 'pricing' %}aria-current="page"{% endif %} title="Pricing & Tier Group">
+      {% include 'web/backoffice/icon.html' with name='pricing' %}
+      <span class="sidebar-label">Pricing &amp; Tier Group</span>
+    </a>
+  </nav>
+  <div class="sidebar-bottom">
+    <form method="post" action="{% url 'backoffice:logout' %}">{% csrf_token %}
+      <button class="nav-item logout-button" title="Sign out">
+        {% include 'web/backoffice/icon.html' with name='logout' %}
+        <span class="sidebar-label">Sign out</span>
+      </button>
+    </form>
+    <div class="sidebar-account">
+      <span class="avatar">{{ request.user.get_username|slice:':1'|upper }}</span>
+      <span class="sidebar-label">
+        <strong>{{ request.user.get_short_name|default:request.user.get_username }}</strong>
+        <small>{% if request.user.is_superuser %}Super administrator{% else %}Staff member{% endif %}</small>
+      </span>
+    </div>
+  </div>
+</aside>

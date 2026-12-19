@@ -1,0 +1,916 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta name="customer-authenticated" content="{% if user.is_authenticated %}true{% else %}false{% endif %}">
+	<meta charset="UTF-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+	<title>Customer Support &amp; UK Delivery Hubs – Help, FAQs &amp; Inquiries | Terai Food</title>
+	<meta name="description" content="Contact Terai Food customer support. UK telephone helpline, customer service email, nationwide fulfillment hubs, interactive delivery map, and grocery FAQs.">
+	<meta name="keywords" content="Terai Food contact, grocery customer support UK, Terai Food phone number, London grocery delivery hub, grocery FAQ UK">
+	<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+	<link rel="canonical" href="https://teraifoods.co.uk/contact/">
+
+	<!-- Geo & Regional Meta Tags -->
+	<meta name="geo.region" content="GB">
+	<meta name="geo.placename" content="United Kingdom">
+
+	<!-- Open Graph -->
+	<meta property="og:type" content="website">
+	<meta property="og:url" content="https://teraifoods.co.uk/contact/">
+	<meta property="og:title" content="Customer Support &amp; UK Delivery Hubs | Terai Food">
+	<meta property="og:description" content="Contact Terai Food customer support. Phone numbers, email, physical delivery hubs across the UK, and grocery FAQs.">
+	<meta property="og:image" content="https://teraifoods.co.uk/static/web/images/terai_food_logo.png">
+	<meta property="og:site_name" content="Terai Food UK">
+	<meta property="og:locale" content="en_GB">
+
+	<!-- Twitter Card -->
+	<meta name="twitter:card" content="summary_large_image">
+	<meta name="twitter:title" content="Customer Support &amp; UK Hubs – Terai Food">
+	<meta name="twitter:description" content="Contact Terai Food customer support. Telephone helpline, email, and UK delivery hubs.">
+	<meta name="twitter:image" content="https://teraifoods.co.uk/static/web/images/terai_food_logo.png">
+
+	<script type="application/ld+json">
+	{
+	  "@context": "https://schema.org",
+	  "@graph": [
+	    {
+	      "@type": "ContactPage",
+	      "name": "Terai Food Customer Support & Delivery Hubs",
+	      "url": "https://teraifoods.co.uk/contact/",
+	      "mainEntity": {
+	        "@type": "Organization",
+	        "name": "Terai Food UK",
+	        "telephone": "{{ contact_info.phone }}",
+	        "email": "{{ contact_info.support_email }}"
+	      }
+	    },
+	    {
+	      "@type": "BreadcrumbList",
+	      "itemListElement": [
+	        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://teraifoods.co.uk/" },
+	        { "@type": "ListItem", "position": 2, "name": "Supports & Contact", "item": "https://teraifoods.co.uk/contact/" }
+	      ]
+	    }
+	  ]
+	}
+	</script>
+
+	<link rel="icon" href="{% static 'web/images/favicon-32x32.png' %}" sizes="32x32" type="image/png">
+	<link rel="icon" href="{% static 'web/images/teraifood-icon.svg' %}" type="image/svg+xml">
+	<link rel="apple-touch-icon" href="{% static 'web/images/apple-touch-icon.png' %}">
+
+	<!-- Preconnect Google Fonts with secure HTTPS -->
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet">
+
+	<link rel="stylesheet" id="bootstrap-css" href="{% static 'web/' %}css/bootstrap.min.css" media="all">
+	<link rel="stylesheet" id="grogin-klbtheme-icons-css" href="{% static 'web/' %}css/klbtheme-icons.css" media="all">
+	<link rel="stylesheet" id="grogin-klbtheme-social-css" href="{% static 'web/' %}css/klbtheme-social.css" media="all">
+	<link rel="stylesheet" id="typography-css" href="{% static 'web/' %}css/typography-min.css" media="all">
+	<link rel="stylesheet" id="grogin-spaces-css" href="{% static 'web/' %}css/spaces-min.css" media="all">
+	<link rel="stylesheet" id="colors-min-css" href="{% static 'web/' %}css/colors-min.css" media="all">
+	<link rel="stylesheet" id="grogin-base-css" href="{% static 'web/' %}css/base.css" media="all">
+	<link rel="stylesheet" id="grogin-style-css" href="{% static 'web/' %}css/style.css" media="all">
+	<link rel="stylesheet" id="leaflet-css" href="{% static 'web/' %}css/leaflet.css" media="all">
+	<link rel="stylesheet" id="terai-interactive-css" href="{% static 'web/' %}css/terai-interactive.css?v=overlay-lifecycle-v6" media="all">
+
+	<style>
+		/* Global Zero Border Radius & High Contrast Sharp Styling */
+		.terai-contact-page,
+		.terai-contact-page *,
+		.terai-contact-page .btn,
+		.terai-contact-page .form-control,
+		.terai-contact-page .badge,
+		.terai-contact-page .alert,
+		.terai-contact-page input,
+		.terai-contact-page select,
+		.terai-contact-page textarea {
+			border-radius: 0 !important;
+		}
+
+		body.terai-contact-page {
+			font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+			background-color: #f8fafc;
+			color: #0f172a;
+		}
+
+		/* Top Navigation Bulk Order CTA */
+		.nav-bulk-order-cta {
+			background: #f5f3ff;
+			color: #634c9f !important;
+			border: 1px solid #ede9fe;
+			padding: 7px 14px !important;
+			font-weight: 700 !important;
+			transition: all 0.2s ease;
+		}
+		.nav-bulk-order-cta:hover {
+			background: #634c9f !important;
+			color: #ffffff !important;
+		}
+
+		/* Clean Breadcrumbs (In-content) */
+		.contact-breadcrumbs {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			font-size: 12px;
+			margin-bottom: 14px;
+		}
+		.contact-breadcrumbs a {
+			color: #64748b;
+			text-decoration: none;
+			font-weight: 500;
+			transition: color 0.15s ease;
+		}
+		.contact-breadcrumbs a:hover {
+			color: #634c9f;
+		}
+		.contact-breadcrumbs .breadcrumb-separator {
+			color: #94a3b8;
+			font-size: 10px;
+			display: inline-flex;
+			align-items: center;
+		}
+		.contact-breadcrumbs .breadcrumb-current {
+			color: #0f172a;
+			font-weight: 600;
+		}
+
+		/* ========================================================
+		   SUPPORTS PAGE: Inherited Shop Page Layout, Size, Width & Scroll Effect
+		   Sticky Header-Nav & 280px Flush Left Sidebar (0 space, 0 radius)
+		   ======================================================== */
+		.terai-contact-page .header-nav {
+			position: sticky !important;
+			top: 0 !important;
+			z-index: 1000 !important;
+			background: #ffffff !important;
+			border-bottom: 1px solid #e2e8f0 !important;
+		}
+		.terai-contact-page .categories-menu {
+			position: relative;
+			width: 280px !important;
+			flex: 0 0 280px !important;
+			margin: 0 !important;
+			padding: 0 !important;
+		}
+		.terai-contact-page .categories-menu .categories-toggle {
+			width: 280px !important;
+			height: 48px;
+			justify-content: flex-start;
+			padding: 0 20px;
+			background: #ffffff;
+			border: none !important;
+			border-right: 1px solid #e2e8f0 !important;
+			border-bottom: 1px solid #e2e8f0 !important;
+			border-left: none !important;
+			border-top: none !important;
+			border-radius: 0 !important;
+			font-size: 14px;
+			font-weight: 700;
+			color: #0f172a;
+			text-decoration: none;
+			display: flex;
+			align-items: center;
+			box-sizing: border-box;
+		}
+		.terai-contact-page .categories-menu .categories-toggle i {
+			font-size: 16px;
+			color: #634c9f;
+		}
+
+		/* Desktop Layout (>= 1200px): Flush left (0 space), sticky on scroll, 0 radius */
+		@media (min-width: 1200px) {
+			.terai-contact-page .contact-main-layout {
+				padding: 0 0 0 0 !important;
+				margin: 0 !important;
+			}
+			.terai-contact-page .contact-main-container {
+				padding-left: 0 !important;
+				max-width: 100% !important;
+				width: 100% !important;
+			}
+			.terai-contact-page .contact-main-row {
+				margin: 0 !important;
+				display: flex !important;
+				align-items: flex-start !important; /* Required for sticky child */
+			}
+			.terai-contact-page .contact-sidebar-col {
+				width: 280px !important;
+				flex: 0 0 280px !important;
+				position: sticky !important;
+				top: 48px !important; /* Flush right beneath sticky sub-nav */
+				height: auto !important;
+				min-height: calc(100vh - 48px) !important;
+				background: #ffffff !important;
+				border-right: 1px solid #e2e8f0 !important;
+				border-left: none !important;
+				border-top: none !important;
+				border-bottom: none !important;
+				border-radius: 0 !important;
+				padding: 0 !important;
+				margin: 0 !important;
+				z-index: 100 !important;
+				align-self: flex-start !important;
+				display: flex !important;
+				flex-direction: column !important;
+				gap: 0 !important;
+				overflow-y: auto !important;
+				max-height: calc(100vh - 48px) !important;
+				scrollbar-width: thin;
+			}
+			.terai-contact-page .contact-content-col {
+				flex: 1 !important;
+				min-width: 0 !important;
+				padding: 20px 32px 50px !important; /* Exact match to shop.html & blogs.html */
+			}
+		}
+
+		/* Mobile & Tablet (< 1200px) */
+		@media (max-width: 1199px) {
+			.terai-contact-page .contact-sidebar-col {
+				width: 100% !important;
+				flex: 0 0 100% !important;
+				position: static !important;
+				border-right: none !important;
+				border-bottom: 1px solid #e2e8f0 !important;
+				margin-bottom: 20px !important;
+			}
+			.terai-contact-page .contact-content-col {
+				padding: 16px !important;
+			}
+			.terai-contact-page .categories-menu {
+				width: auto !important;
+			}
+		}
+
+		/* Sidebar Widgets: Seamless continuous column matching shop page */
+		.contact-sidebar-widget {
+			background: #ffffff;
+			border-bottom: 1px solid #e2e8f0;
+			padding: 14px 16px;
+			box-sizing: border-box;
+		}
+		.contact-sidebar-widget:last-child {
+			border-bottom: none;
+		}
+		.sidebar-widget-header {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			border-bottom: 2px solid #0f172a;
+			padding-bottom: 5px;
+			margin-bottom: 8px;
+		}
+		.sidebar-widget-title {
+			font-size: 12px;
+			font-weight: 800;
+			color: #0f172a;
+			text-transform: uppercase;
+			letter-spacing: 0.5px;
+			margin: 0;
+			display: flex;
+			align-items: center;
+			gap: 5px;
+		}
+		.sidebar-widget-title i {
+			color: #634c9f;
+			font-size: 13px;
+		}
+
+		/* Live Indicator Dot */
+		.live-indicator {
+			display: inline-flex;
+			align-items: center;
+			gap: 4px;
+			font-size: 10px;
+			font-weight: 700;
+			color: #16a34a;
+			background: #ecfdf5;
+			border: 1px solid #a7f3d0;
+			padding: 1px 6px;
+		}
+		.live-indicator .pulse-dot {
+			width: 6px;
+			height: 6px;
+			background: #16a34a;
+			display: inline-block;
+			animation: pulse 1.8s infinite;
+		}
+		@keyframes pulse {
+			0% { opacity: 1; transform: scale(1); }
+			50% { opacity: 0.4; transform: scale(0.85); }
+			100% { opacity: 1; transform: scale(1); }
+		}
+
+		/* Contact Detail List */
+		.contact-detail-list {
+			list-style: none;
+			padding: 0;
+			margin: 0;
+		}
+		.contact-detail-item {
+			padding: 7px 0;
+		}
+		.contact-detail-item + .contact-detail-item {
+			border-top: 1px solid #f1f5f9;
+		}
+		.contact-detail-label {
+			font-size: 10px;
+			text-transform: uppercase;
+			letter-spacing: 0.5px;
+			color: #64748b;
+			font-weight: 700;
+			margin-bottom: 2px;
+			display: flex;
+			align-items: center;
+			gap: 4px;
+		}
+		.contact-detail-val {
+			font-size: 12px;
+			font-weight: 700;
+			color: #0f172a;
+			line-height: 1.35;
+			word-break: break-word;
+		}
+		.contact-detail-val a {
+			color: #0f172a;
+			text-decoration: none;
+			transition: color 0.15s ease;
+		}
+		.contact-detail-val a:hover {
+			color: #634c9f;
+		}
+		.contact-detail-sub {
+			font-size: 10.5px;
+			color: #64748b;
+			margin-top: 2px;
+			font-weight: normal;
+		}
+
+		/* Social Links Grid */
+		.sidebar-social-grid {
+			display: grid;
+			grid-template-columns: repeat(2, 1fr);
+			gap: 6px;
+			margin-top: 4px;
+		}
+		.sidebar-social-btn {
+			display: flex;
+			align-items: center;
+			gap: 6px;
+			padding: 6px 8px;
+			background: #f8fafc;
+			border: 1px solid #e2e8f0;
+			color: #0f172a;
+			font-size: 11px;
+			font-weight: 700;
+			text-decoration: none;
+			transition: all 0.15s ease;
+		}
+		.sidebar-social-btn:hover {
+			background: #634c9f;
+			color: #ffffff;
+			border-color: #634c9f;
+		}
+		.sidebar-social-btn i {
+			font-size: 13px;
+		}
+
+		/* WhatsApp CTA Banner in Sidebar */
+		.whatsapp-cta-card {
+			background: #f0fdf4;
+			border: 1px solid #86efac;
+			padding: 9px 10px;
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			text-decoration: none;
+			color: #166534;
+			transition: all 0.15s ease;
+			margin-top: 8px;
+		}
+		.whatsapp-cta-card:hover {
+			background: #dcfce7;
+			border-color: #4ade80;
+			color: #14532d;
+		}
+		.whatsapp-icon-circle {
+			width: 28px;
+			height: 28px;
+			background: #22c55e;
+			color: #ffffff;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			font-size: 14px;
+			flex-shrink: 0;
+		}
+
+		/* MAIN CONTENT: Top 50/50 Split (Map & Inquiry Form) */
+		.contact-top-split {
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+			gap: 14px;
+		}
+		.split-card-box {
+			background: #ffffff;
+			border: 1px solid #cbd5e1;
+			box-sizing: border-box;
+			display: flex;
+			flex-direction: column;
+		}
+		.split-card-header {
+			padding: 9px 12px;
+			border-bottom: 2px solid #0f172a;
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			background: #ffffff;
+		}
+		.split-card-title {
+			font-size: 12px;
+			font-weight: 800;
+			color: #0f172a;
+			text-transform: uppercase;
+			letter-spacing: 0.5px;
+			margin: 0;
+			display: flex;
+			align-items: center;
+			gap: 5px;
+		}
+		.split-card-title i {
+			color: #634c9f;
+			font-size: 13px;
+		}
+		.split-card-body {
+			padding: 12px;
+			flex: 1;
+			display: flex;
+			flex-direction: column;
+		}
+
+		/* Interactive Leaflet Map */
+		#contact-delivery-map {
+			width: 100%;
+			height: 380px;
+			border: 1px solid #cbd5e1;
+			background: #e2e8f0;
+			z-index: 1;
+		}
+		.map-hub-legend {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 6px;
+			margin-top: 8px;
+			padding-top: 6px;
+			border-top: 1px solid #f1f5f9;
+		}
+		.map-hub-pill {
+			display: inline-flex;
+			align-items: center;
+			gap: 4px;
+			font-size: 10px;
+			font-weight: 700;
+			padding: 2px 6px;
+			background: #f8fafc;
+			border: 1px solid #e2e8f0;
+			color: #0f172a;
+		}
+		.map-hub-pill .hub-dot {
+			width: 6px;
+			height: 6px;
+			background: #634c9f;
+			display: inline-block;
+		}
+
+		/* Inquiry Form Controls: Dense, Congested, Sharp */
+		.contact-form-dense .form-label {
+			display: block;
+			font-size: 11px;
+			font-weight: 700;
+			color: #0f172a;
+			margin-bottom: 3px;
+			text-transform: uppercase;
+			letter-spacing: 0.4px;
+		}
+		.contact-form-dense .form-control,
+		.contact-form-dense .form-select {
+			height: 32px;
+			font-size: 12px;
+			color: #0f172a;
+			border: 1px solid #cbd5e1;
+			background: #ffffff;
+			padding: 4px 8px;
+			box-sizing: border-box;
+		}
+		.contact-form-dense .form-control:focus,
+		.contact-form-dense .form-select:focus {
+			border-color: #634c9f;
+			box-shadow: none;
+			outline: none;
+		}
+		.contact-form-dense textarea.form-control {
+			height: 95px;
+			resize: vertical;
+		}
+		.contact-submit-btn {
+			height: 34px;
+			font-size: 11.5px;
+			font-weight: 800;
+			text-transform: uppercase;
+			letter-spacing: 0.5px;
+			background: #634c9f;
+			border: 1px solid #634c9f;
+			color: #ffffff;
+			padding: 0 16px;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			gap: 6px;
+			cursor: pointer;
+			transition: background 0.15s ease;
+			width: 100%;
+		}
+		.contact-submit-btn:hover {
+			background: #4f3984;
+			border-color: #4f3984;
+			color: #ffffff;
+		}
+
+		/* FAQ SECTION: Single Column Collapsible / Expandable Accordion */
+		.faq-wrapper-box {
+			background: #ffffff;
+			border: 1px solid #cbd5e1;
+			padding: 12px 14px;
+			box-sizing: border-box;
+		}
+		.faq-section-header {
+			border-bottom: 2px solid #0f172a;
+			padding-bottom: 6px;
+			margin-bottom: 10px;
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			flex-wrap: wrap;
+			gap: 8px;
+		}
+		.faq-main-title {
+			font-size: 12px;
+			font-weight: 800;
+			color: #0f172a;
+			text-transform: uppercase;
+			letter-spacing: 0.5px;
+			margin: 0;
+			display: flex;
+			align-items: center;
+			gap: 5px;
+		}
+		.faq-main-title i {
+			color: #634c9f;
+			font-size: 13px;
+		}
+
+		/* Accordion Stack: Single Column List */
+		.faq-accordion-stack {
+			display: flex;
+			flex-direction: column;
+			gap: 6px;
+		}
+		.faq-accordion-item {
+			border: 1px solid #cbd5e1;
+			background: #ffffff;
+			transition: border-color 0.15s ease;
+		}
+		.faq-accordion-item.is-open {
+			border-color: #634c9f;
+		}
+		.faq-accordion-header {
+			width: 100%;
+			background: #f8fafc;
+			border: none;
+			padding: 9px 12px;
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			cursor: pointer;
+			text-align: left;
+			transition: background-color 0.15s ease, color 0.15s ease;
+		}
+		.faq-accordion-header:hover {
+			background: #f1f5f9;
+		}
+		.faq-accordion-item.is-open .faq-accordion-header {
+			background: #ffffff;
+			border-bottom: 1px solid #f1f5f9;
+		}
+		.faq-q-text {
+			font-size: 12px;
+			font-weight: 800;
+			color: #0f172a;
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			margin: 0;
+			line-height: 1.35;
+		}
+		.faq-q-text i {
+			color: #634c9f;
+			font-size: 13px;
+			flex-shrink: 0;
+		}
+		.faq-toggle-icon {
+			width: 18px;
+			height: 18px;
+			border: 1px solid #cbd5e1;
+			background: #ffffff;
+			color: #64748b;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			font-size: 9px;
+			font-weight: 800;
+			flex-shrink: 0;
+			margin-left: 10px;
+			transition: all 0.2s ease;
+		}
+		.faq-accordion-item.is-open .faq-toggle-icon {
+			background: #634c9f;
+			color: #ffffff;
+			border-color: #634c9f;
+			transform: rotate(180deg);
+		}
+		.faq-accordion-body {
+			display: none;
+			padding: 10px 14px 12px 33px;
+			background: #ffffff;
+		}
+		.faq-accordion-item.is-open .faq-accordion-body {
+			display: block;
+		}
+		.faq-a-text {
+			font-size: 11.5px;
+			color: #475569;
+			line-height: 1.55;
+			margin: 0;
+		}
+
+		/* Responsive Breakdown */
+		@media (max-width: 991px) {
+			.contact-layout-row {
+				flex-direction: column;
+			}
+			.contact-sidebar-col {
+				width: 100%;
+				flex: 0 0 100%;
+			}
+			.contact-top-split {
+				grid-template-columns: 1fr;
+			}
+			#contact-delivery-map {
+				height: 300px;
+			}
+		}
+	</style>
+  <link rel="stylesheet" href="{% static 'web/css/branding.css' %}?v=clean-search-v1">
+<link rel="stylesheet" href="{% static 'web/css/font-awesome.min.css' %}">
+</head>
+<body class="page-template-default page terai-contact-page">
+{% include 'catalog/storefront/assets.html' with include_drawer=True %}
+
+	<div id="page" class="site">
+		{% include 'web/header.html' with active_page='contact' %}
+
+		<!-- ========================================================
+		     MAIN SUPPORTS LAYOUT: Desktop Extended Categories / Support Desk + Help Hub
+		     Flush Left (ps-0), Zero Border Radius, Sticky Sidebar & Scroll Effect
+		     ======================================================== -->
+		<main id="main" class="site-primary contact-main-layout">
+			<div class="container-fluid ps-0 pe-4 pe-xl-5 contact-main-container">
+				<div class="contact-main-row">
+
+					<!-- Left Column: Exactly 280px, Sticky on Scroll, Flush Left (0 Space), No Radius -->
+					<aside class="contact-sidebar-col" id="contact-sidebar-help">
+						<!-- Widget 1: Direct Hotline & Phone Numbers -->
+						<div class="contact-sidebar-widget">
+							<ul class="contact-detail-list">
+								<li class="contact-detail-item">
+									<div class="contact-detail-label"><i class="klb-icon-phone text-primary"></i> Direct Office Line</div>
+									<div class="contact-detail-val"><a href="tel:{{ contact_info.phone_clean }}">{{ contact_info.phone }}</a></div>
+								</li>
+								<li class="contact-detail-item">
+									<div class="contact-detail-label"><i class="klb-icon-clock text-primary"></i> Operating Hours</div>
+									<div class="contact-detail-val" style="font-size: 11.5px; font-weight: 700; color: #0f172a;">{{ contact_info.operating_hours }}</div>
+								</li>
+							</ul>
+
+							<!-- WhatsApp Direct Help -->
+							<a href="https://wa.me/{{ contact_info.whatsapp_clean }}" target="_blank" rel="noopener" class="whatsapp-cta-card">
+								<div class="whatsapp-icon-circle">
+									<i class="klb-social-icon-whatsapp"></i>
+								</div>
+								<div>
+									<div style="font-size: 11px; font-weight: 800; line-height: 1.2;">{{ contact_info.whatsapp_title }}</div>
+									<div style="font-size: 10px; opacity: 0.85;">{{ contact_info.whatsapp_subtitle }}</div>
+								</div>
+							</a>
+						</div>
+
+						<!-- Widget 2: Department Emails -->
+						<div class="contact-sidebar-widget">
+							<div class="sidebar-widget-header">
+								<h4 class="sidebar-widget-title"><i class="klb-icon-mail"></i> Email Inquiries</h4>
+								<span class="text-10 text-gray-500 fw-bold">{{ contact_info.support_email_sla }}</span>
+							</div>
+							<ul class="contact-detail-list">
+								<li class="contact-detail-item">
+									<div class="contact-detail-label">Customer Support</div>
+									<div class="contact-detail-val"><a href="mailto:{{ contact_info.support_email }}">{{ contact_info.support_email }}</a></div>
+									<div class="contact-detail-sub">{{ contact_info.support_email_subtext }}</div>
+								</li>
+								<li class="contact-detail-item">
+									<div class="contact-detail-label">Wholesale &amp; Catering</div>
+									<div class="contact-detail-val"><a href="mailto:{{ contact_info.wholesale_email }}">{{ contact_info.wholesale_email }}</a></div>
+									<div class="contact-detail-sub">{{ contact_info.wholesale_email_subtext }}</div>
+								</li>
+							</ul>
+						</div>
+
+						<!-- Widget 3: Physical Address & Head Office Location -->
+						<div class="contact-sidebar-widget">
+							<div class="sidebar-widget-header">
+								<h4 class="sidebar-widget-title"><i class="klb-icon-map-pin"></i> Head Office Location</h4>
+							</div>
+							<ul class="contact-detail-list">
+								<li class="contact-detail-item">
+									<div class="contact-detail-label">{{ contact_info.office_title }}</div>
+									<div class="contact-detail-val" style="font-size: 11.5px; line-height: 1.4;">{{ contact_info.office_address }}</div>
+								</li>
+							</ul>
+						</div>
+
+						<!-- Widget 4: Social Media Channels & Links -->
+						<div class="contact-sidebar-widget">
+							<div class="sidebar-widget-header">
+								<h4 class="sidebar-widget-title"><i class="klb-icon-share-2"></i> {{ contact_info.social_heading }}</h4>
+								<span class="text-10 text-gray-500 fw-bold">{{ contact_info.social_badge }}</span>
+							</div>
+							<p class="text-11 text-gray-600 mb-2" style="line-height: 1.35;">{{ contact_info.social_text }}</p>
+							<div class="sidebar-social-grid">
+								{% if contact_info.facebook_url %}<a href="{{ contact_info.facebook_url }}" target="_blank" rel="noopener" class="sidebar-social-btn">
+									<i class="klb-social-icon-facebook text-primary"></i> Facebook
+								</a>{% endif %}
+								{% if contact_info.twitter_url %}<a href="{{ contact_info.twitter_url }}" target="_blank" rel="noopener" class="sidebar-social-btn">
+									<i class="klb-social-icon-twitter text-info"></i> Twitter / X
+								</a>{% endif %}
+								{% if contact_info.instagram_url %}<a href="{{ contact_info.instagram_url }}" target="_blank" rel="noopener" class="sidebar-social-btn">
+									<i class="klb-social-icon-instagram text-danger"></i> Instagram
+								</a>{% endif %}
+								{% if contact_info.linkedin_url %}<a href="{{ contact_info.linkedin_url }}" target="_blank" rel="noopener" class="sidebar-social-btn">
+									<i class="klb-social-icon-linkedin text-primary"></i> LinkedIn
+								</a>{% endif %}
+							</div>
+						</div>
+					</aside>
+
+					<!-- RIGHT COLUMN: Rest ~70% Content Area -->
+					<div class="contact-content-col">
+
+						<!-- Clean In-Content Breadcrumbs Bar -->
+						<nav class="contact-breadcrumbs" aria-label="breadcrumb">
+							<a href="{% url 'web:home' %}">Home</a>
+							<span class="breadcrumb-separator"><i class="klb-icon-arrow-right" style="font-size: 9px;"></i></span>
+							<span class="breadcrumb-current">Supports &amp; Contact</span>
+						</nav>
+
+						<!-- TOP SECTION: 50/50 Split (Map & Inquiry Form) -->
+						<div class="contact-top-split">
+
+							<!-- LEFT HALF (50%): Interactive Map -->
+							<div class="split-card-box">
+								<div class="split-card-header">
+									<h3 class="split-card-title">
+										<i class="klb-icon-map-pin"></i> UK Delivery Network Map
+									</h3>
+									<span class="text-10 text-success fw-bold">
+										<i class="klb-icon-check-circle"></i> {{ contact_info.map_badge }}
+									</span>
+								</div>
+								<div class="split-card-body">
+									<div id="contact-delivery-map"></div>
+									<div class="map-hub-legend">{% for hub in contact_hubs %}<span class="map-hub-pill"><span class="hub-dot"></span> {{ hub.legend }}</span>{% endfor %}</div>
+									<p class="text-10 text-gray-500 mt-2 mb-0" style="line-height: 1.35;">
+										<i class="klb-icon-truck text-primary me-1"></i> {{ contact_info.map_subtitle }}
+									</p>
+								</div>
+							</div>
+
+							<!-- RIGHT HALF (50%): Inquiry Form -->
+							<div class="split-card-box">
+								<div class="split-card-header">
+									<h3 class="split-card-title">
+										<i class="klb-icon-mail"></i> Direct Support Inquiry
+									</h3>
+									<span class="text-10 text-primary fw-bold">FAST DISPATCH REPLY</span>
+								</div>
+								<div class="split-card-body">
+									<div id="contact-success-alert" class="alert alert-success d-none py-2 px-3 mb-2 d-flex align-items-center gap-2" style="background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; font-size: 11px;">
+										<i class="klb-icon-check-circle text-16"></i>
+										<div><strong>Inquiry received!</strong> Our support team will review your message.</div>
+									</div>
+
+									<form id="terai-contact-form" class="contact-form-dense" method="post" action="/api/contact/inquiries/">
+										{% csrf_token %}<div class="row g-2 mb-2">
+											<div class="col-sm-6">
+												<label class="form-label" for="contact-name">Full Name *</label>
+												<input type="text" id="contact-name" name="name" class="form-control" placeholder="e.g. David Campbell" required>
+											</div>
+											<div class="col-sm-6">
+												<label class="form-label" for="contact-email">Email Address *</label>
+												<input type="email" id="contact-email" name="email" class="form-control" placeholder="e.g. david@example.co.uk" required>
+											</div>
+										</div>
+
+										<div class="row g-2 mb-2">
+											<div class="col-sm-6">
+												<label class="form-label" for="contact-phone">Contact Phone (UK)</label>
+												<input type="tel" id="contact-phone" name="phone" class="form-control" placeholder="e.g. 07946 091234 or +44 7946 091234">
+												<div id="contact-phone-feedback" class="text-11 mt-1" style="font-size: 11px; font-weight: 600; display: none;"></div>
+											</div>
+											<div class="col-sm-6">
+												<label class="form-label" for="contact-subject">Inquiry Topic *</label>
+												<select id="contact-subject" name="topic" class="form-select" required>
+													<option value="" disabled selected>Choose Topic</option>
+													<option value="order-status">Live Order Status &amp; Tracking</option>
+													<option value="produce-quality">Produce Freshness Guarantee</option>
+													<option value="wholesale-quote">Wholesale &amp; Bulk Quote</option>
+													<option value="delivery-postcode">Postcode Cold-Chain Query</option>
+													<option value="refund-request">Refund or Replacement</option>
+													<option value="other">General Customer Question</option>
+												</select>
+											</div>
+										</div>
+
+										<div class="mb-2">
+											<label class="form-label" for="contact-message">Your Message / Query *</label>
+											<textarea id="contact-message" name="message" class="form-control" placeholder="Please detail your request, include order number or delivery postcode..." required></textarea>
+										</div>
+
+										<div>
+											<button type="submit" class="contact-submit-btn">
+												<i class="klb-icon-send"></i> Submit Support Inquiry
+											</button>
+										</div>
+									</form>
+								</div>
+							</div>
+
+						</div>
+
+						<!-- BOTTOM SECTION: Single-Column Collapsible & Expandable FAQs Accordion -->
+						<div class="faq-wrapper-box">
+							<div class="faq-section-header">
+								<h3 class="faq-main-title">
+									<i class="klb-icon-help-circle"></i> Frequently Asked Questions &amp; Support Knowledgebase
+								</h3>
+								<span class="text-10 text-gray-500 fw-bold">{{ faqs|length }} EXPANDABLE ANSWERS</span>
+							</div>
+
+							<div class="faq-accordion-stack" id="faq-accordion">
+								{% for faq in faqs %}
+<div class="faq-accordion-item{% if forloop.first %} is-open{% endif %}">
+<button type="button" class="faq-accordion-header" aria-expanded="{{ forloop.first|yesno:'true,false' }}"><span class="faq-q-text"><i class="klb-icon-help-circle"></i> {{ faq.question }}</span><span class="faq-toggle-icon"><i class="klb-icon-arrow-down"></i></span></button>
+<div class="faq-accordion-body"><p class="faq-a-text">{{ faq.answer|linebreaksbr }}</p></div></div>
+{% endfor %}
+							</div>
+						</div>
+
+					</div>
+				</div>
+			</div>
+		</main>
+
+		<!-- Footer -->
+		{% include 'web/footer.html' %}
+	</div>
+
+	<!-- Scripts -->
+	<script src="{% static 'web/' %}js/jquery.min.js"></script>
+	<script src="{% static 'web/' %}js/bootstrap.bundle.min.js"></script>
+	<script src="{% static 'web/' %}js/leaflet.js"></script>
+
+{{ contact_hubs|json_script:"contact-hubs-data" }}
+<script src="{% static 'web/js/contact.js' %}?v=carto-map-v2" defer></script>
+
+	<script src="{% static 'web/' %}js/terai-interactive.js?v=drawer-close-only-v1"></script>
+
+	{% include 'web/includes/mobile-navbar.html' %}
+
+
+
+</body>
+</html>

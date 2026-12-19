@@ -1,0 +1,659 @@
+/* Keep the supplied mountain wordmark complete at every viewport size. */
+img[src*="terai_food_logo.png"] {
+  object-fit: contain;
+  object-position: center;
+  max-width: 100%;
+}
+header.site-header .site-brand img[src*="terai_food_logo.png"] {
+  width: 155px;
+  height: 64px;
+  max-height: 64px;
+}
+footer img[src*="terai_food_logo.png"] {
+  width: 180px;
+  height: auto;
+}
+.sidebar .sidebar-brand {
+  padding-left: 0;
+  flex-shrink: 0;
+}
+.sidebar .sidebar-brand img {
+  width: 48px;
+  height: 38px;
+  max-width: 100%;
+  flex-shrink: 0;
+}
+.sidebar:hover .sidebar-brand img,
+.sidebar:focus-within .sidebar-brand img,
+.sidebar-pinned .sidebar .sidebar-brand img {
+  width: 130px;
+}
+@media (max-width: 767px) {
+  header.site-header .site-brand img[src*="terai_food_logo.png"] {
+    width: 120px;
+    height: 50px;
+    max-height: 50px;
+  }
+  .sidebar .sidebar-brand img { width: 130px; }
+}
+
+/* ========================================================
+   MOBILE PRODUCT DETAIL PAGE (PDP) - TRUE FULL WIDTH & ZERO OUTER BOX BEZELS
+   ======================================================== */
+@media (max-width: 991.98px) {
+  /* 1. Flush Edge-to-Edge Layout: Strip bootstrap gutters and all outer padding */
+  body.terai-shop-page,
+  body.terai-shop-page #page,
+  body.terai-shop-page #main,
+  body.terai-shop-page .shop-main-layout,
+  body.terai-shop-page .shop-main-container,
+  body.terai-shop-page .shop-main-row,
+  .shop-main-layout,
+  .shop-main-container,
+  .shop-main-row {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  /* 2. Full-Width PDP Container without outer side padding */
+  body.terai-shop-page .pdp-container,
+  .shop-main-layout .pdp-container,
+  .pdp-container {
+    padding: 0 0 36px 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    background-color: #ffffff !important;
+    border: none !important;
+    box-shadow: none !important;
+    overflow-x: hidden !important;
+  }
+
+  /* 3. Compact edge-to-edge breadcrumb */
+  body.terai-shop-page .pdp-breadcrumb-wrapper,
+  .pdp-breadcrumb-wrapper {
+    padding: 6px 10px !important;
+    margin: 0 !important;
+    overflow-x: auto !important;
+    white-space: nowrap !important;
+    scrollbar-width: none !important;
+    background: #f8fafc !important;
+    border-bottom: 1px solid #f1f5f9 !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  .pdp-breadcrumb-wrapper::-webkit-scrollbar {
+    display: none !important;
+  }
+  .pdp-breadcrumb {
+    flex-wrap: nowrap !important;
+    font-size: 11px !important;
+    gap: 4px !important;
+  }
+
+  /* 4. Complete Removal of Outer Card Box: 0 Border, 0 Radius, 0 Margin */
+  body.terai-shop-page .pdp-main-card,
+  .pdp-main-card {
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 0 0 16px 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    background: #ffffff !important;
+  }
+
+  body.terai-shop-page .pdp-main-row,
+  .pdp-main-row {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0 !important;
+    width: 100% !important;
+    margin: 0 !important;
+  }
+
+  /* 5. Edge-to-edge Gallery on Mobile: No outer box border */
+  body.terai-shop-page .pdp-gallery-col,
+  .pdp-gallery-col {
+    width: 100% !important;
+    max-width: 100% !important;
+    flex: 0 0 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  body.terai-shop-page .pdp-main-img-box,
+  .pdp-main-img-box {
+    width: 100% !important;
+    height: 350px !important;
+    max-height: 90vw !important;
+    border: none !important;
+    border-bottom: 1px solid #f1f5f9 !important;
+    border-radius: 0 !important;
+    margin: 0 !important;
+    background: #ffffff !important;
+  }
+
+  body.terai-shop-page .pdp-main-img-box img,
+  .pdp-main-img-box img {
+    max-width: 96% !important;
+    max-height: 96% !important;
+    object-fit: contain !important;
+  }
+
+  body.terai-shop-page .pdp-thumbs-wrapper,
+  .pdp-thumbs-wrapper {
+    width: 100% !important;
+    padding: 8px 10px !important;
+    box-sizing: border-box !important;
+  }
+
+  .pdp-thumbs-list {
+    gap: 6px !important;
+  }
+
+  .pdp-thumb-item {
+    width: 48px !important;
+    height: 48px !important;
+    flex: 0 0 48px !important;
+  }
+
+  /* 6. Uncongested Info Column: Use Full Width with clean 10px side margins */
+  body.terai-shop-page .pdp-info-col,
+  .pdp-info-col {
+    width: 100% !important;
+    max-width: 100% !important;
+    flex: 0 0 100% !important;
+    padding: 12px 10px 0 10px !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .pdp-flash-strip {
+    padding: 6px 10px !important;
+    border-radius: 4px !important;
+    margin-bottom: 10px !important;
+  }
+
+  .pdp-product-title {
+    font-size: 16.5px !important;
+    line-height: 1.35 !important;
+    margin-bottom: 8px !important;
+  }
+
+  .pdp-meta-row {
+    padding-bottom: 8px !important;
+    margin-bottom: 10px !important;
+  }
+
+  .pdp-price-box {
+    padding: 10px 12px !important;
+    margin-bottom: 12px !important;
+    background: #f8fafc !important;
+    border-radius: 4px !important;
+  }
+
+  .pdp-main-price {
+    font-size: 22px !important;
+    color: #1547A8 !important;
+  }
+
+  .pdp-promo-row {
+    margin-bottom: 12px !important;
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+  }
+
+  .pdp-promo-label {
+    width: auto !important;
+    font-weight: 600 !important;
+    margin-right: 4px !important;
+  }
+
+  .pdp-qty-row {
+    margin-bottom: 16px !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+  }
+
+  .pdp-qty-label {
+    width: auto !important;
+    font-weight: 600 !important;
+    margin-right: 4px !important;
+  }
+
+  .pdp-actions-row {
+    display: flex !important;
+    gap: 8px !important;
+    width: 100% !important;
+  }
+
+  .pdp-btn-buynow {
+    flex: 1 !important;
+    height: 44px !important;
+    line-height: 44px !important;
+    font-size: 14px !important;
+    border-radius: 4px !important;
+  }
+
+  .pdp-btn-addcart {
+    flex: 1 !important;
+    height: 44px !important;
+    line-height: 44px !important;
+    font-size: 14px !important;
+    border-radius: 4px !important;
+    background: #1547A8 !important;
+  }
+  .pdp-btn-addcart:hover {
+    background: #0f357f !important;
+  }
+
+  /* 7. Delivery / Seller Section on Mobile */
+  body.terai-shop-page .pdp-delivery-col,
+  .pdp-delivery-col {
+    width: 100% !important;
+    max-width: 100% !important;
+    flex: 0 0 100% !important;
+    padding: 14px 10px 0 10px !important;
+    margin-top: 14px !important;
+    border-left: none !important;
+    border-top: 8px solid #f8fafc !important;
+    box-sizing: border-box !important;
+  }
+
+  /* 8. Description & Reviews: Convert boxed cards to clean full-width divided sections */
+  body.terai-shop-page .pdp-section-card,
+  .pdp-section-card {
+    border: none !important;
+    border-top: 8px solid #f8fafc !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 16px 10px !important;
+    margin: 0 !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    background: #ffffff !important;
+  }
+
+  .pdp-section-title {
+    font-size: 15px !important;
+    margin-bottom: 12px !important;
+  }
+
+  .pdp-specs-grid {
+    grid-template-columns: 1fr !important;
+    gap: 6px !important;
+  }
+
+  .pdp-spec-item {
+    font-size: 12.5px !important;
+  }
+
+  .pdp-ratings-overview {
+    flex-direction: column !important;
+    gap: 12px !important;
+    padding: 10px 0 !important;
+  }
+
+  .pdp-bars-block {
+    width: 100% !important;
+  }
+
+  body.terai-shop-page .pdp-related-grid,
+  .pdp-related-grid {
+    border: none !important;
+    border-top: 1px solid #e5e7eb !important;
+    border-radius: 0 !important;
+  }
+
+  .pdp-related-grid .shop-product-card {
+    width: 50% !important;
+    padding: 8px !important;
+    border-bottom: 1px solid #e5e7eb !important;
+  }
+}
+
+
+/* ==========================================================================
+   PRODUCT CARDS ACTION BUTTONS (Wishlist & Compare) - STRICT VERTICAL STACK
+   Enforced across all viewports & sections (New Arrivals, Flash Sales, etc.)
+   ========================================================================== */
+.thumbnail-wrapper {
+  position: relative !important;
+}
+
+.thumbnail-buttons,
+.action-buttons-vertical,
+.action-icons,
+.thumbnail-wrapper .thumbnail-buttons,
+.products .product .thumbnail-buttons,
+.elementor-element-2bdf9e6 .thumbnail-buttons,
+.elementor-element-d6f7202 .thumbnail-buttons {
+  position: absolute !important;
+  top: 8px !important;
+  right: 8px !important;
+  left: auto !important;
+  bottom: auto !important;
+  display: flex !important;
+  flex-direction: column !important; /* STRICT VERTICAL STACK */
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 6px !important;
+  z-index: 10 !important;
+  width: 32px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+.thumbnail-buttons > *,
+.action-buttons-vertical > *,
+.thumbnail-wrapper .thumbnail-buttons > * {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 32px !important;
+  height: 32px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  opacity: 1 !important;
+  transform: none !important;
+  visibility: visible !important;
+}
+
+.thumbnail-buttons .wishlist-button,
+.action-buttons-vertical .wishlist-button {
+  order: 1 !important;
+}
+
+.thumbnail-buttons .compare-button,
+.action-buttons-vertical .compare-button {
+  order: 2 !important;
+}
+
+.thumbnail-buttons a,
+.thumbnail-buttons .wishlist-button a,
+.thumbnail-buttons .compare-button a,
+.action-buttons-vertical a {
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  min-height: 32px !important;
+  border-radius: 50% !important;
+  background-color: #ffffff !important;
+  border: 1px solid rgba(0, 0, 0, 0.08) !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 0 !important;
+  line-height: 1 !important;
+  text-decoration: none !important;
+  cursor: pointer !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+
+/* Eliminate theme font pseudo-elements (removes second icon inside compare button) */
+a.klbcp-btn::before,
+a.klbcp-btn::after,
+a.klbwl-btn::before,
+a.klbwl-btn::after,
+.thumbnail-buttons a::before,
+.thumbnail-buttons a::after,
+.action-buttons-vertical a::before,
+.action-buttons-vertical a::after,
+.compare-button a::before,
+.compare-button a::after,
+.wishlist-button a::before,
+.wishlist-button a::after {
+  display: none !important;
+  content: "" !important;
+  width: 0 !important;
+  height: 0 !important;
+  font-size: 0 !important;
+  line-height: 0 !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+}
+
+/* SVG icons */
+.thumbnail-buttons svg,
+.action-buttons-vertical svg,
+.wishlist-button svg,
+.compare-button svg {
+  display: block !important;
+  width: 15px !important;
+  height: 15px !important;
+  stroke: currentColor !important;
+  pointer-events: none !important;
+  flex-shrink: 0 !important;
+  margin: 0 auto !important;
+}
+
+.compare-button svg.compare-icon,
+.action-buttons-vertical .compare-button svg {
+  width: 14px !important;
+  height: 14px !important;
+}
+
+/* ========================================================
+   MOBILE NAVBAR SEARCH BUTTON & EXPANDED STORE SEARCH
+   ======================================================== */
+.mobile-search-button .mobile-search-link,
+.mobile-search-button .action-link {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: 50% !important;
+  background: #f1f5f9 !important;
+  color: #111827 !important;
+  text-decoration: none !important;
+  transition: all 0.2s ease !important;
+  cursor: pointer !important;
+  padding: 0 !important;
+}
+.mobile-search-button .mobile-search-link:hover,
+.mobile-search-button .mobile-search-link:active,
+.mobile-search-button .action-link:hover,
+.mobile-search-button .action-link:active {
+  background: #10b981 !important;
+  color: #ffffff !important;
+}
+.mobile-search-button .action-icon {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 16px !important;
+  line-height: 1 !important;
+}
+
+/* Store Page Expanded Search Nav Bar (Mobile & Tablet only, hidden on Desktop mode) */
+.shop-expanded-search-nav {
+  background: #f8fafc !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+  padding: 0 10px !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  max-height: 36px !important;
+  margin-bottom: 6px !important;
+  display: flex !important;
+  align-items: center !important;
+  box-sizing: border-box !important;
+  transition: border-color 0.15s ease, background-color 0.15s ease !important;
+}
+.shop-expanded-search-nav:focus-within,
+.shop-expanded-search-nav.is-active {
+  background: #ffffff !important;
+  border-color: #634c9f !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+/* Hide store page search on desktop mode (1200px and up) */
+@media (min-width: 1200px) {
+  .shop-expanded-search-nav,
+  .shop-search-status-bar {
+    display: none !important;
+  }
+}
+
+.shop-search-inner {
+  width: 100% !important;
+}
+.shop-search-form {
+  margin: 0 !important;
+  padding: 0 !important;
+  width: 100% !important;
+}
+.shop-search-input-box {
+  display: flex !important;
+  align-items: center !important;
+  width: 100% !important;
+  height: 34px !important;
+  position: relative !important;
+}
+
+/* Left side icon & cross button inside search */
+.shop-search-icon {
+  font-size: 15px !important;
+  color: #64748b !important;
+  margin-right: 6px !important;
+  flex-shrink: 0 !important;
+  transition: color 0.15s ease !important;
+}
+.shop-expanded-search-nav:focus-within .shop-search-icon {
+  color: #634c9f !important;
+}
+
+/* Cross icon button within search on left side */
+.shop-search-clear-btn-left {
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ef4444;
+  cursor: pointer;
+  font-size: 10px;
+  line-height: 1;
+  padding: 0;
+  margin-right: 6px;
+  flex-shrink: 0;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+.shop-search-clear-btn-left:hover,
+.shop-search-clear-btn-left:active {
+  background: #fee2e2;
+  color: #b91c1c;
+  transform: scale(1.08);
+}
+
+.shop-live-search-input {
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  width: 100% !important;
+  height: 32px !important;
+  line-height: 32px !important;
+  font-size: 16px !important; /* Minimum 16px on mobile strictly prevents iOS Safari viewport auto-zoom */
+  padding: 0 10px 0 0 !important;
+  background: transparent !important;
+  color: #0f172a !important;
+  font-weight: 500 !important;
+  touch-action: manipulation !important;
+  -webkit-text-size-adjust: 100% !important;
+}
+.shop-live-search-input:focus {
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+@media (max-width: 991.98px) {
+  .shop-live-search-input {
+    font-size: 16px !important; /* Strictly prevents auto-zoom on iOS */
+  }
+}
+.shop-live-search-input::placeholder {
+  color: #94a3b8;
+  font-weight: 400;
+  font-size: 13.5px;
+}
+
+.shop-search-spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(99, 76, 159, 0.2);
+  border-top-color: #634c9f;
+  border-radius: 50%;
+  animation: shopSearchSpin 0.6s linear infinite;
+  position: absolute;
+  right: 6px;
+}
+@keyframes shopSearchSpin {
+  to { transform: rotate(360deg); }
+}
+
+/* Static clean search feedback text without separate clear text */
+.shop-search-status-bar {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  padding: 3px 4px !important;
+  margin-top: 2px !important;
+  margin-bottom: 8px !important;
+  border: none !important;
+  font-size: 12px !important;
+  color: #64748b !important;
+  background: transparent !important;
+}
+.shop-search-feedback-text {
+  font-size: 12px !important;
+  color: #475569 !important;
+}
+.shop-search-feedback-text strong {
+  color: #0f172a !important;
+}
+.shop-empty-search-state {
+  grid-column: 1 / -1;
+  width: 100%;
+  text-align: center;
+  padding: 40px 20px;
+  background: #ffffff;
+  border: 1px dashed #d1d5db;
+  border-radius: 8px;
+  margin: 16px 0;
+}
+.shop-empty-search-state .empty-icon {
+  font-size: 36px;
+  color: #9ca3af;
+  margin-bottom: 12px;
+}
+.shop-empty-search-state .empty-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: #1f2937;
+  margin-bottom: 8px;
+}
+.shop-empty-search-state .empty-desc {
+  font-size: 13.5px;
+  color: #6b7280;
+  max-width: 440px;
+  margin: 0 auto 16px auto;
+  line-height: 1.5;
+}
+

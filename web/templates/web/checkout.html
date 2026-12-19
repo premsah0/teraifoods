@@ -1,0 +1,1552 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta name="customer-authenticated" content="{% if user.is_authenticated %}true{% else %}false{% endif %}">
+	<meta charset="UTF-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+	<title>Checkout – Terai Food UK | Order Confirmation &amp; Payment</title>
+	<meta name="description" content="Secure checkout for Terai Food UK. Confirm delivery address, review package dispatch options, apply voucher promotions, and proceed to payment.">
+	<link rel="canonical" href="{% url 'web:checkout' %}">
+
+	<link rel="icon" href="{% static 'web/images/favicon-32x32.png' %}" sizes="32x32" type="image/png">
+	<link rel="icon" href="{% static 'web/images/teraifood-icon.svg' %}" type="image/svg+xml">
+	<link rel="apple-touch-icon" href="{% static 'web/images/apple-touch-icon.png' %}">
+
+	<!-- Preconnect Google Fonts with secure HTTPS -->
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet">
+
+	<link rel="stylesheet" id="bootstrap-css" href="{% static 'web/' %}css/bootstrap.min.css" media="all">
+	<link rel="stylesheet" id="grogin-klbtheme-icons-css" href="{% static 'web/' %}css/klbtheme-icons.css" media="all">
+	<link rel="stylesheet" id="grogin-klbtheme-social-css" href="{% static 'web/' %}css/klbtheme-social.css" media="all">
+	<link rel="stylesheet" id="typography-css" href="{% static 'web/' %}css/typography-min.css" media="all">
+	<link rel="stylesheet" id="grogin-spaces-css" href="{% static 'web/' %}css/spaces-min.css" media="all">
+	<link rel="stylesheet" id="colors-min-css" href="{% static 'web/' %}css/colors-min.css" media="all">
+	<link rel="stylesheet" id="grogin-base-css" href="{% static 'web/' %}css/base.css" media="all">
+	<link rel="stylesheet" id="grogin-style-css" href="{% static 'web/' %}css/style.css" media="all">
+	<link rel="stylesheet" id="terai-interactive-css" href="{% static 'web/' %}css/terai-interactive.css?v=overlay-lifecycle-v6" media="all">
+
+	<style>
+		/* Global Zero Border Radius & High Contrast Sharp Styling */
+		.terai-checkout-page,
+		.terai-checkout-page *,
+		.terai-checkout-page .btn,
+		.terai-checkout-page .form-control,
+		.terai-checkout-page .badge,
+		.terai-checkout-page .alert,
+		.terai-checkout-page input,
+		.terai-checkout-page select,
+		.terai-checkout-page textarea {
+			border-radius: 0 !important;
+		}
+
+		body.terai-checkout-page {
+			font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+			background-color: #eff0f5;
+			color: #0f172a;
+		}
+
+		/* Top Navigation Bulk Order CTA */
+		.nav-bulk-order-cta {
+			background: #f5f3ff;
+			color: #634c9f !important;
+			border: 1px solid #ede9fe;
+			padding: 7px 14px !important;
+			font-weight: 700 !important;
+			transition: all 0.2s ease;
+		}
+		.nav-bulk-order-cta:hover {
+			background: #634c9f !important;
+			color: #ffffff !important;
+		}
+
+		/* Clean Breadcrumbs Bar */
+		.checkout-breadcrumbs-wrapper {
+			background: #ffffff;
+			border-bottom: 1px solid #e2e8f0;
+			padding: 8px 0;
+		}
+		.checkout-breadcrumbs {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			font-size: 12px;
+		}
+		.checkout-breadcrumbs a {
+			color: #64748b;
+			text-decoration: none;
+			font-weight: 500;
+			transition: color 0.15s ease;
+		}
+		.checkout-breadcrumbs a:hover {
+			color: #634c9f;
+		}
+		.checkout-breadcrumbs .breadcrumb-separator {
+			color: #94a3b8;
+			font-size: 10px;
+			display: inline-flex;
+			align-items: center;
+		}
+		.checkout-breadcrumbs .breadcrumb-current {
+			color: #0f172a;
+			font-weight: 600;
+		}
+
+		/* Main Layout Area */
+		.checkout-main-layout {
+			padding: 16px 0 45px;
+		}
+		.checkout-layout-row {
+			display: flex;
+			align-items: flex-start;
+			gap: 14px;
+			margin: 0;
+		}
+
+		/* Left Column: ~70% */
+		.checkout-main-col {
+			flex: 1;
+			min-width: 0;
+			display: flex;
+			flex-direction: column;
+			gap: 12px;
+		}
+
+		/* Right Column: ~30% */
+		.checkout-sidebar-col {
+			width: 340px;
+			flex: 0 0 340px;
+			display: flex;
+			flex-direction: column;
+			gap: 12px;
+		}
+
+		/* ========================================================
+		   DARAZ-STYLE WHITE CONTENT CARDS
+		   ======================================================== */
+		.daraz-card {
+			background: #ffffff;
+			border: 1px solid #e2e8f0;
+			padding: 14px 18px;
+			box-sizing: border-box;
+		}
+
+		/* Card 1: Shipping Address */
+		.address-card-header {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			margin-bottom: 10px;
+		}
+		.address-card-title {
+			font-size: 13px;
+			font-weight: 700;
+			color: #212121;
+			margin: 0;
+		}
+		.card-edit-link {
+			color: #0089a7;
+			text-decoration: none;
+			font-size: 11.5px;
+			font-weight: 700;
+			cursor: pointer;
+			text-transform: uppercase;
+			transition: color 0.15s ease;
+		}
+		.card-edit-link:hover {
+			color: #02667d;
+			text-decoration: underline;
+		}
+		.address-recipient-row {
+			display: flex;
+			align-items: center;
+			gap: 16px;
+			font-size: 13px;
+			font-weight: 700;
+			color: #212121;
+			margin-bottom: 6px;
+		}
+		.address-tag-badge {
+			display: inline-flex;
+			align-items: center;
+			background: #0089a7;
+			color: #ffffff;
+			font-size: 10px;
+			font-weight: 800;
+			padding: 1px 6px;
+			text-transform: uppercase;
+			letter-spacing: 0.5px;
+			margin-right: 8px;
+			vertical-align: middle;
+		}
+		.address-details-text {
+			font-size: 12px;
+			color: #424242;
+			line-height: 1.45;
+			margin: 0 0 4px;
+		}
+		.address-landmark-text {
+			font-size: 11.5px;
+			color: #757575;
+			margin: 0;
+		}
+
+		/* Card 2: Package Details */
+		.package-card-header {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			border-bottom: 1px solid #f1f5f9;
+			padding-bottom: 8px;
+			margin-bottom: 12px;
+		}
+		.package-title {
+			font-size: 13px;
+			font-weight: 700;
+			color: #212121;
+			margin: 0;
+		}
+		.package-shipped-by {
+			font-size: 11px;
+			color: #757575;
+		}
+		.package-shipped-by strong {
+			color: #212121;
+		}
+
+		/* Delivery Option Radio Box */
+		.delivery-section-label {
+			font-size: 11px;
+			color: #757575;
+			margin-bottom: 8px;
+		}
+		.delivery-section-label strong {
+			color: #212121;
+		}
+		.delivery-option-box {
+			border: 1.5px solid #0089a7;
+			background: #ffffff;
+			padding: 10px 14px;
+			width: 240px;
+			max-width: 100%;
+			margin-bottom: 16px;
+			position: relative;
+			box-sizing: border-box;
+		}
+		.delivery-option-price-row {
+			display: flex;
+			align-items: center;
+			gap: 6px;
+			font-size: 13px;
+			font-weight: 800;
+			color: #212121;
+			margin-bottom: 2px;
+		}
+		.delivery-option-price-row i {
+			color: #0089a7;
+			font-size: 14px;
+		}
+		.delivery-option-type {
+			font-size: 11px;
+			color: #757575;
+			margin-bottom: 10px;
+			padding-left: 20px;
+		}
+		.delivery-guaranteed-date {
+			font-size: 11px;
+			color: #424242;
+			padding-left: 20px;
+			font-weight: 600;
+		}
+
+		/* Item Row inside Package */
+		.checkout-item-row {
+			display: flex;
+			align-items: center;
+			gap: 14px;
+			padding-top: 10px;
+			border-top: 1px solid #f1f5f9;
+		}
+		.checkout-item-thumb {
+			width: 64px;
+			height: 64px;
+			border: 1px solid #e2e8f0;
+			flex-shrink: 0;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			background: #fafafa;
+			overflow: hidden;
+		}
+		.checkout-item-thumb img {
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+		}
+		.checkout-item-info {
+			flex: 1;
+			min-width: 0;
+		}
+		.checkout-item-title {
+			font-size: 12.5px;
+			font-weight: 700;
+			color: #212121;
+			margin: 0 0 3px;
+			line-height: 1.35;
+		}
+		.checkout-item-meta {
+			font-size: 11px;
+			color: #757575;
+			margin: 0;
+		}
+		.checkout-item-price-col {
+			display: flex;
+			flex-direction: column;
+			align-items: flex-end;
+			gap: 6px;
+		}
+		.checkout-item-price {
+			font-size: 14px;
+			font-weight: 800;
+			color: #634c9f;
+			margin: 0;
+		}
+		.checkout-item-trash-btn {
+			background: none;
+			border: none;
+			padding: 0;
+			color: #9e9e9e;
+			font-size: 13px;
+			cursor: pointer;
+			transition: color 0.15s ease;
+		}
+		.checkout-item-trash-btn:hover {
+			color: #634c9f;
+		}
+		.checkout-item-qty {
+			font-size: 11.5px;
+			color: #424242;
+			margin-left: 14px;
+			white-space: nowrap;
+		}
+
+		/* ========================================================
+		   RIGHT SIDEBAR: PROMOTION, INVOICE, ORDER DETAIL
+		   ======================================================== */
+		/* Promotion Card */
+		.promotion-card-title {
+			font-size: 13px;
+			font-weight: 700;
+			color: #212121;
+			margin: 0 0 10px;
+		}
+		.promo-input-group {
+			display: flex;
+			height: 32px;
+		}
+		.promo-input {
+			flex: 1;
+			border: 1px solid #cbd5e1;
+			border-right: none;
+			padding: 0 8px;
+			font-size: 11.5px;
+			color: #212121;
+			text-transform: uppercase;
+		}
+		.promo-input:focus {
+			border-color: #0284c7;
+			outline: none;
+		}
+		.promo-apply-btn {
+			background: #0089a7;
+			border: 1px solid #0089a7;
+			color: #ffffff;
+			font-size: 11px;
+			font-weight: 800;
+			padding: 0 16px;
+			cursor: pointer;
+			text-transform: uppercase;
+			transition: background 0.15s ease;
+		}
+		.promo-apply-btn:hover {
+			background: #02667d;
+			border-color: #02667d;
+		}
+
+		/* Invoice & Contact Info Card */
+		.invoice-card-header {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			margin-bottom: 6px;
+		}
+		.invoice-card-title {
+			font-size: 13px;
+			font-weight: 700;
+			color: #212121;
+			margin: 0;
+		}
+		.invoice-card-email {
+			font-size: 12px;
+			color: #424242;
+			margin: 0 0 2px;
+			font-weight: 600;
+		}
+		.invoice-card-sub {
+			font-size: 11px;
+			color: #757575;
+			margin: 0;
+		}
+
+		/* Order Detail Card */
+		.order-detail-title {
+			font-size: 13px;
+			font-weight: 700;
+			color: #212121;
+			margin: 0 0 12px;
+		}
+		.order-detail-row {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			font-size: 12px;
+			color: #424242;
+			margin-bottom: 10px;
+		}
+		.order-detail-val {
+			font-weight: 700;
+			color: #212121;
+		}
+		.order-detail-total-row {
+			display: flex;
+			align-items: flex-start;
+			justify-content: space-between;
+			padding-top: 10px;
+			border-top: 1px solid #f1f5f9;
+			margin-top: 6px;
+			margin-bottom: 14px;
+		}
+		.order-total-label {
+			font-size: 13px;
+			font-weight: 700;
+			color: #212121;
+		}
+		.order-total-val-box {
+			text-align: right;
+		}
+		.order-total-price {
+			font-size: 18px;
+			font-weight: 800;
+			color: #634c9f;
+			line-height: 1.1;
+		}
+		.order-total-tax-note {
+			font-size: 10.5px;
+			color: #757575;
+			margin-top: 2px;
+		}
+
+		/* Proceed to Pay Button (Wishlist Purple Button) */
+		.btn-proceed-pay {
+			width: 100%;
+			height: 40px;
+			background: #634c9f;
+			border: 1px solid #634c9f;
+			color: #ffffff;
+			font-size: 13px;
+			font-weight: 800;
+			text-transform: uppercase;
+			letter-spacing: 0.5px;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			cursor: pointer;
+			text-decoration: none;
+			transition: background 0.15s ease;
+		}
+		.btn-proceed-pay:hover {
+			background: #503d82;
+			border-color: #503d82;
+			color: #ffffff;
+		}
+
+		/* Floating Messages Pill */
+		.floating-message-btn {
+			position: fixed;
+			bottom: 24px;
+			right: 24px;
+			background: #ffffff;
+			border: 1px solid #cbd5e1;
+			box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+			padding: 7px 14px;
+			font-size: 12px;
+			font-weight: 800;
+			color: #0f172a;
+			display: inline-flex;
+			align-items: center;
+			gap: 6px;
+			text-decoration: none;
+			z-index: 999;
+			cursor: pointer;
+			transition: all 0.15s ease;
+		}
+		.floating-message-btn:hover {
+			background: #0f172a;
+			color: #ffffff;
+			border-color: #0f172a;
+		}
+		.floating-message-btn i {
+			color: #634c9f;
+			font-size: 14px;
+		}
+		.floating-message-btn:hover i {
+			color: #a7f3d0;
+		}
+
+		/* Modal Address Editor */
+		.custom-modal-backdrop {
+			position: fixed;
+			top: 0;
+			left: 0;
+			width: 100%;
+			height: 100%;
+			background: rgba(0, 0, 0, 0.5);
+			display: none;
+			align-items: center;
+			justify-content: center;
+			z-index: 1050;
+		}
+		.custom-modal-card {
+			background: #ffffff;
+			width: 480px;
+			max-width: 90%;
+			border: 1px solid #cbd5e1;
+			box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+			box-sizing: border-box;
+		}
+		.custom-modal-header {
+			padding: 12px 16px;
+			border-bottom: 1px solid #e2e8f0;
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			font-weight: 800;
+			font-size: 13px;
+		}
+		.custom-modal-body {
+			padding: 16px;
+		}
+		.custom-modal-footer {
+			padding: 10px 16px;
+			border-top: 1px solid #e2e8f0;
+			display: flex;
+			align-items: center;
+			justify-content: flex-end;
+			gap: 8px;
+			background: #fafafa;
+		}
+
+		/* Order Flow Stepper */
+		.checkout-flow-stepper-bar {
+			background: #ffffff;
+			border-bottom: 1px solid #e2e8f0;
+			padding: 7px 0;
+		}
+		.order-flow-stepper {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+		}
+		.flow-step-pill {
+			display: inline-flex;
+			align-items: center;
+			gap: 6px;
+			padding: 4px 10px;
+			font-size: 11.5px;
+			font-weight: 600;
+			border: 1px solid transparent;
+			transition: all 0.15s ease;
+			border-radius: 0 !important;
+		}
+		.flow-step-prev {
+			color: #634c9f;
+			background: #f5f3ff;
+			border-color: #ede9fe;
+		}
+		.flow-step-prev:hover {
+			background: #634c9f;
+			color: #ffffff;
+		}
+		.flow-step-active {
+			background: #0f172a;
+			color: #ffffff;
+			font-weight: 700;
+		}
+		.flow-step-next {
+			color: #94a3b8;
+			background: #f8fafc;
+			border-color: #e2e8f0;
+		}
+		.step-num {
+			width: 16px;
+			height: 16px;
+			border-radius: 50% !important;
+			background: rgba(255, 255, 255, 0.25);
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			font-size: 9.5px;
+			font-weight: 700;
+		}
+		.flow-step-prev .step-num {
+			background: #634c9f;
+			color: #ffffff;
+		}
+		.flow-step-prev:hover .step-num {
+			background: #ffffff;
+			color: #634c9f;
+		}
+
+		/* Sidebar Flow Back Buttons */
+		.btn-sidebar-back {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			gap: 6px;
+			width: 100%;
+			height: 36px;
+			background: #ffffff;
+			border: 1px solid #cbd5e1;
+			color: #334155;
+			font-size: 12px;
+			font-weight: 600;
+			transition: all 0.15s ease;
+			cursor: pointer;
+			border-radius: 0 !important;
+		}
+		.btn-sidebar-back:hover {
+			background: #f8fafc;
+			border-color: #634c9f;
+			color: #634c9f;
+		}
+		.btn-sidebar-back-primary {
+			border-color: #634c9f;
+			color: #634c9f;
+			background: #f5f3ff;
+			font-weight: 700;
+		}
+		.btn-sidebar-back-primary:hover {
+			background: #634c9f;
+			color: #ffffff;
+		}
+
+		/* Responsive Breakdown */
+		@media (max-width: 991px) {
+			.checkout-layout-row {
+				flex-direction: column;
+			}
+			.checkout-sidebar-col {
+				width: 100%;
+				flex: 0 0 100%;
+			}
+		}
+	</style>
+  <link rel="stylesheet" href="{% static 'web/css/branding.css' %}?v=clean-search-v1">
+<link rel="stylesheet" href="{% static 'web/css/font-awesome.min.css' %}">
+</head>
+<body class="page-template-default page terai-checkout-page">
+{% include 'catalog/storefront/assets.html' with include_drawer=True %}
+
+	<div id="page" class="site">
+		{% include 'web/header.html' with active_page='checkout' %}
+
+		<!-- Clean Breadcrumbs Bar -->
+		<div class="checkout-breadcrumbs-wrapper">
+			<div class="container-fluid px-3 px-xl-4">
+				<nav class="checkout-breadcrumbs" aria-label="breadcrumb">
+					<a href="{% url 'web:home' %}">Home</a>
+					<span class="breadcrumb-separator"><i class="klb-icon-arrow-right" style="font-size: 9px;"></i></span>
+					<a href="{% url 'web:cart' %}">Shopping Cart</a>
+					<span class="breadcrumb-separator"><i class="klb-icon-arrow-right" style="font-size: 9px;"></i></span>
+					<span class="breadcrumb-current">Delivery Address &amp; Checkout</span>
+				</nav>
+			</div>
+		</div>
+
+		<!-- Order Flow Stepper (Step 2 of 3) -->
+		<div class="checkout-flow-stepper-bar">
+			<div class="container-fluid px-3 px-xl-4">
+				<div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+					<div class="order-flow-stepper">
+						<a href="{% url 'web:cart' %}" class="flow-step-pill flow-step-prev text-decoration-none" title="Return to Shopping Cart">
+							<i class="klb-icon-arrow-left"></i>
+							<span class="step-num">1</span>
+							<span>Shopping Cart</span>
+						</a>
+						<i class="klb-icon-arrow-right text-muted" style="font-size: 9px;"></i>
+						<div class="flow-step-pill flow-step-active">
+							<span class="step-num">2</span>
+							<span>Delivery Address</span>
+						</div>
+						<i class="klb-icon-arrow-right text-muted" style="font-size: 9px;"></i>
+						<div class="flow-step-pill flow-step-next">
+							<span class="step-num">3</span>
+							<span>Payment</span>
+						</div>
+					</div>
+					<div>
+						<a href="{% url 'web:cart' %}" class="text-decoration-none text-12 text-muted fw-semibold hover-primary">
+							<i class="klb-icon-arrow-left me-1"></i> Back to Cart
+						</a>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Main Checkout Body (Exact Daraz Reference Screen Layout) -->
+		<main class="checkout-main-layout">
+			<div class="container-fluid px-3 px-xl-4">
+				<div class="checkout-layout-row">
+
+					<!-- LEFT COLUMN: ~70% Content Area -->
+					<div class="checkout-main-col">
+
+						<!-- CARD 1: Shipping Address -->
+						<div class="daraz-card" id="address-card">
+							<div class="address-card-header">
+								<h3 class="address-card-title">Shipping Address (United Kingdom)</h3>
+								<a href="#" class="card-edit-link" id="edit-address-btn"><i class="klb-icon-edit me-1"></i>EDIT</a>
+							</div>
+							<div class="address-recipient-row flex-wrap align-items-center">
+								<span id="display-recipient-name"></span>
+								<span id="display-recipient-phone"></span>
+								<span id="display-phone-badge" class="badge" style="display: none; font-size: 10px; padding: 2px 6px;"></span>
+							</div>
+							<p class="address-details-text">
+								<span class="address-tag-badge" id="display-address-tag">OFFICE</span>
+								<span id="display-address-full"></span>
+							</p>
+							<p class="address-landmark-text" id="display-address-landmark">
+								Opposite River Thames Pier &bull; Leave with reception if unattended
+							</p>
+							<div id="address-phone-alert" class="alert alert-danger py-1 px-2 mt-2 mb-0 text-11" style="display: none; border-radius: 0 !important;">
+								<i class="klb-icon-alert-triangle me-1"></i> <strong>Invalid UK Phone Number:</strong> Please click <strong>EDIT</strong> above to enter a valid UK contact number before proceeding.
+							</div>
+						</div>
+
+						<!-- CARD 2: Package 1 of 1 -->
+						<div class="daraz-card" id="package-card">
+							<div class="package-card-header">
+								<h4 class="package-title" id="checkout-package-heading">Package 1 of 1</h4>
+								<span class="package-shipped-by">Shipped by <strong>TERAI-EDWIN LOGISTICS</strong></span>
+							</div>
+
+							<!-- Delivery or Pickup Option -->
+							<div class="delivery-section-label">
+								<span>Delivery or Pickup</span>
+							</div>
+
+							<!-- Selected Delivery Card -->
+							<div class="delivery-option-box">
+								<div class="delivery-option-price-row">
+									<i class="klb-icon-check-circle"></i>
+									<span id="package-delivery-price-badge">&pound;3.99</span>
+								</div>
+								<div class="delivery-option-type">
+									Standard Cold-Chain Delivery
+								</div>
+								<div class="delivery-guaranteed-date">
+									Estimated delivery: <span id="delivery-date-text">2–4 days</span>
+								</div>
+							</div>
+
+							<!-- Dynamic Package Items List -->
+							<div id="checkout-package-items-container">
+								<!-- Populated dynamically via JavaScript from real cart -->
+							</div>
+						</div>
+
+					</div>
+
+					<!-- RIGHT COLUMN: ~30% Sidebar Area -->
+					<aside class="checkout-sidebar-col">
+
+						<!-- Promotion Box -->
+						<div class="daraz-card">
+							<h4 class="promotion-card-title">Promotion</h4>
+							<div class="promo-input-group">
+								<input type="text" class="promo-input" id="promo-code-input" placeholder="Enter Store/Terai Code">
+								<button type="button" class="promo-apply-btn" id="promo-apply-btn">APPLY</button>
+							</div>
+							<div id="promo-status-msg" style="display: none; font-size: 11px; margin-top: 6px; font-weight: 700;"></div>
+						</div>
+
+						<!-- Invoice and Contact Info Box -->
+						<div class="daraz-card">
+							<div class="invoice-card-header">
+								<h4 class="invoice-card-title">Invoice and Contact Info</h4>
+								<a href="#" class="card-edit-link" id="edit-invoice-btn">Edit</a>
+							</div>
+							<p class="invoice-card-email" id="display-invoice-email">Enter contact email</p>
+							<p class="invoice-card-sub">Standard UK VAT Invoice will be issued and emailed upon dispatch.</p>
+						</div>
+
+						<!-- Order Detail Box -->
+						<div class="daraz-card">
+							<h4 class="order-detail-title">Order Detail</h4>
+
+							<div class="order-detail-row">
+								<span>Items Total (<span id="summary-items-count">0</span> Items)</span>
+								<span class="order-detail-val">&pound;<span id="summary-items-total">0.00</span></span>
+							</div>
+
+							<div class="order-detail-row">
+								<span>Delivery Fee</span>
+								<span class="order-detail-val"><span id="summary-delivery-fee">&pound;3.99</span></span>
+							</div>
+
+							<div class="order-detail-row" id="summary-discount-row" style="display: none; color: #16a34a;">
+								<span>Promotion Discount</span>
+								<span class="order-detail-val" style="color: #16a34a;">-&pound;<span id="summary-discount-val">0.00</span></span>
+							</div>
+
+							<div class="order-detail-total-row">
+								<span class="order-total-label">Total:</span>
+								<div class="order-total-val-box">
+									<div class="order-total-price">&pound;<span id="summary-total-val">0.00</span></div>
+									<div class="order-total-tax-note">All taxes included</div>
+								</div>
+							</div>
+
+							<a href="{% url 'web:payment' %}" class="btn-proceed-pay" id="btn-proceed-pay">
+								Proceed to Pay
+							</a>
+
+							<!-- Sidebar Back Navigation -->
+							<a href="{% url 'web:cart' %}" class="btn-sidebar-back mt-2 text-decoration-none" id="btn-sidebar-back-cart" title="Go back to Shopping Cart">
+								<i class="klb-icon-arrow-left"></i> Back to Shopping Cart
+							</a>
+						</div>
+
+					</aside>
+
+				</div>
+			</div>
+		</main>
+
+		<!-- Floating Messages Pill (as in reference image) -->
+		<a href="{% url 'web:contact' %}" class="floating-message-btn" title="Messages">
+			<i class="klb-icon-message-circle"></i>
+			<span>Messages</span>
+		</a>
+
+		<!-- Footer -->
+		{% include 'web/footer.html' %}
+
+		<!-- Address Edit Modal -->
+		<div class="custom-modal-backdrop" id="address-modal">
+			<div class="custom-modal-card">
+				<div class="custom-modal-header">
+					<span>Edit Shipping Address</span>
+					<button type="button" class="btn-close" id="close-address-modal-btn" aria-label="Close"></button>
+				</div>
+				<div class="custom-modal-body">
+					<div class="mb-2">
+						<label class="form-label text-11 fw-bold">Full Name *</label>
+						<input type="text" id="modal-name-input" class="form-control" value="" required style="height: 32px; font-size: 12px;">
+					</div>
+					<div class="mb-2">
+						<label class="form-label text-11 fw-bold" for="modal-phone-input">Contact Phone Number (UK) *</label>
+						<div class="position-relative">
+							<input type="tel" id="modal-phone-input" class="form-control" value="" placeholder="e.g. 07946 091234 or +44 7946 091234" required autocomplete="tel" style="height: 34px; font-size: 12px; padding-right: 30px;">
+							<span id="modal-phone-icon" style="position: absolute; right: 8px; top: 8px; font-size: 13px; display: none;"></span>
+						</div>
+						<div id="modal-phone-feedback" class="text-11 mt-1" style="font-weight: 600;"></div>
+						<small class="text-muted text-10 d-block mt-0.5">UK format: starts with 0 (10–11 digits) or +44 / 0044.</small>
+					</div>
+					<div class="mb-2">
+						<label class="form-label text-11 fw-bold">Address Tag</label>
+						<select id="modal-tag-input" class="form-select" style="height: 32px; font-size: 12px;">
+							<option value="OFFICE" selected>OFFICE</option>
+							<option value="HOME">HOME</option>
+						</select>
+					</div>
+					<div class="mb-2">
+						<label class="form-label text-11 fw-bold" for="modal-postcode-input">UK Postcode / Pin Code *</label>
+						<div class="position-relative">
+							<input type="text" id="modal-postcode-input" class="form-control" value="" placeholder="e.g. SW1A 1AA or SE10 8NB" required style="height: 34px; font-size: 12px; text-transform: uppercase; padding-right: 30px;">
+							<span id="modal-postcode-icon" style="position: absolute; right: 8px; top: 8px; font-size: 13px; display: none;"></span>
+						</div>
+						<div id="modal-postcode-feedback" class="text-11 mt-1" style="font-weight: 600;"></div>
+						<small class="text-muted text-10 d-block mt-0.5">UK postcode format: valid mainland UK code (e.g. SW1A 1AA, SE10 8NB).</small>
+					</div>
+					<div class="mb-2">
+						<label class="form-label text-11 fw-bold">Street Address *</label>
+						<textarea id="modal-address-input" class="form-control" rows="2" style="font-size: 12px;" required></textarea>
+					</div>
+					<div class="mb-2">
+						<label class="form-label text-11 fw-bold">Delivery Landmark / Note</label>
+						<input type="text" id="modal-landmark-input" class="form-control" value="Opposite River Thames Pier • Leave with reception if unattended" style="height: 32px; font-size: 12px;">
+					</div>
+				</div>
+				<div class="custom-modal-footer">
+					<button type="button" class="btn btn-secondary text-11 fw-bold px-3 py-1" id="cancel-address-modal-btn">Cancel</button>
+					<button type="button" class="btn btn-primary text-11 fw-bold px-3 py-1" id="save-address-modal-btn" style="background: #0089a7; border-color: #0089a7;">Save Address</button>
+				</div>
+			</div>
+		</div>
+
+		<!-- Payment Confirmation Modal -->
+		<div class="custom-modal-backdrop" id="payment-modal">
+			<div class="custom-modal-card">
+				<div class="custom-modal-header">
+					<span>Select Payment Method</span>
+					<button type="button" class="btn-close" id="close-payment-modal-btn" aria-label="Close"></button>
+				</div>
+				<div class="custom-modal-body">
+					<p class="text-12 text-gray-600 mb-3">Please choose your preferred secure checkout method:</p>
+
+					<div class="form-check p-3 mb-2 border" style="background: #f8fafc; cursor: pointer;">
+						<input class="form-check-input" type="radio" name="payMethod" id="payCard" checked>
+						<label class="form-check-label fw-bold text-12 text-dark ms-2" for="payCard">
+							Credit / Debit Card (Visa, MasterCard, Amex)
+						</label>
+					</div>
+
+					<div class="form-check p-3 mb-2 border" style="background: #f8fafc; cursor: pointer;">
+						<input class="form-check-input" type="radio" name="payMethod" id="payApple">
+						<label class="form-check-label fw-bold text-12 text-dark ms-2" for="payApple">
+							Apple Pay / Google Pay Instant
+						</label>
+					</div>
+
+					<div class="form-check p-3 mb-2 border" style="background: #f8fafc; cursor: pointer;">
+						<input class="form-check-input" type="radio" name="payMethod" id="payCOD">
+						<label class="form-check-label fw-bold text-12 text-dark ms-2" for="payCOD">
+							Cash on Cold-Chain Delivery (UK Postcodes)
+						</label>
+					</div>
+				</div>
+				<div class="custom-modal-footer">
+					<button type="button" class="btn btn-secondary text-11 fw-bold px-3 py-1" id="cancel-payment-modal-btn">Cancel</button>
+					<button type="button" class="btn btn-primary text-11 fw-bold px-3 py-1" id="confirm-pay-btn" style="background: #634c9f; border-color: #634c9f;">Confirm &amp; Pay &pound;<span id="modal-pay-amount">39.67</span></button>
+				</div>
+			</div>
+		</div>
+
+		<!-- Success Confirmation Modal -->
+		<div class="custom-modal-backdrop" id="success-modal">
+			<div class="custom-modal-card text-center p-4">
+				<div class="mb-3">
+					<div style="width: 56px; height: 56px; background: #ecfdf5; border: 1px solid #a7f3d0; display: inline-flex; align-items: center; justify-content: center;">
+						<i class="klb-icon-check text-success" style="font-size: 28px;"></i>
+					</div>
+				</div>
+				<h3 class="fw-bold text-18 text-dark mb-1">Order Placed Successfully!</h3>
+				<p class="text-12 text-gray-500 mb-3">Thank you for your order! Your grocery delivery has been logged for fast dispatch.</p>
+				<div class="bg-light p-2 mb-3 text-12 border text-start">
+					<div class="d-flex justify-content-between mb-1">
+						<span class="text-gray-500">Order ID:</span>
+						<strong class="text-dark">#TF-924182</strong>
+					</div>
+					<div class="d-flex justify-content-between mb-1">
+						<span class="text-gray-500">Estimated Delivery:</span>
+						<strong class="text-success">2–4 days</strong>
+					</div>
+					<div class="d-flex justify-content-between">
+						<span class="text-gray-500">Invoice:</span>
+						<span class="text-dark">Sent to Enter contact email</span>
+					</div>
+				</div>
+				<a href="{% url 'web:home' %}" class="btn-proceed-pay" style="text-decoration: none;">Back to Home</a>
+			</div>
+		</div>
+
+	</div>
+
+	<!-- Scripts -->
+	<script src="{% static 'web/' %}js/jquery.min.js"></script>
+	<script src="{% static 'web/' %}js/bootstrap.bundle.min.js"></script>
+
+	<!-- Interactive Checkout Script -->
+	<script>
+		document.addEventListener('DOMContentLoaded', function() {
+			const STORAGE_CART = 'teraifood_cart';
+			const STORAGE_ADDRESS = 'teraifood_uk_address';
+
+			const DEFAULT_ADDRESS = {
+				name: 'Suraj Mahato',
+				phone: '07946 091234',
+				tag: 'OFFICE',
+				address: 'Flat 4B, 25 Greenwich High Road, Greenwich, London SE10 8NB, United Kingdom',
+				note: 'Leave with reception or concierge if unattended'
+			};
+
+			function checkUKPhone(phoneStr) {
+				if (!phoneStr) return { valid: false, error: 'Contact phone number is required.' };
+				let clean = String(phoneStr).trim().replace(/[\s().-]/g, '');
+				if (clean.startsWith('+440')) clean = '+44' + clean.slice(4);
+				else if (clean.startsWith('00440')) clean = '0044' + clean.slice(5);
+
+				if (!clean.startsWith('0') && !clean.startsWith('+44') && !clean.startsWith('0044')) {
+					return { valid: false, error: 'Must start with a UK prefix (0, +44, or 0044).' };
+				}
+				const ukRegex = /^(?:\+44|0044|0)\d{9,10}$/;
+				if (!ukRegex.test(clean)) {
+					if (clean.length < 10) return { valid: false, error: 'Number too short for UK (10–11 digits required).' };
+					if (clean.length > 14) return { valid: false, error: 'Number too long for UK contact number.' };
+					return { valid: false, error: 'Enter a valid UK contact number (e.g. 07946 091234 or +44 7946 091234).' };
+				}
+				return { valid: true, clean: clean };
+			}
+
+			function checkUKPostcode(postcodeStr) {
+				if (!postcodeStr) return { valid: false, error: 'UK postcode is required for delivery.' };
+				const raw = String(postcodeStr).trim().toUpperCase();
+				const clean = raw.replace(/\s+/g, '');
+				if (clean.length < 5) return { valid: false, error: 'Postcode too short (e.g. SW1A 1AA).' };
+				if (clean.length > 7) return { valid: false, error: 'Postcode too long for a UK address.' };
+				if (clean.startsWith('JE') || clean.startsWith('GY') || clean.startsWith('IM')) {
+					return { valid: false, error: 'Delivery coverage is the UK mainland (Channel Islands & Isle of Man excluded).' };
+				}
+				const ukRegex = /^(?:GIR0AA|[A-Z]{1,2}\d[A-Z\d]?\d[A-Z]{2})$/;
+				if (!ukRegex.test(clean)) {
+					return { valid: false, error: 'Enter a valid UK postcode (e.g. SW1A 1AA, W1A 0AX, SE10 8NB).' };
+				}
+				const formatted = clean.slice(0, clean.length - 3) + ' ' + clean.slice(clean.length - 3);
+				return { valid: true, clean: clean, formatted: formatted };
+			}
+
+			function escapeHTML(str) {
+				const p = document.createElement('p');
+				p.textContent = str || '';
+				return p.innerHTML;
+			}
+
+			function getCart() {
+				try {
+					const data = localStorage.getItem(STORAGE_CART);
+					return data ? JSON.parse(data) : [];
+				} catch (e) {
+					return [];
+				}
+			}
+
+			function saveCart(cart) {
+				try {
+					localStorage.setItem(STORAGE_CART, JSON.stringify(cart));
+				} catch (e) {}
+				updateHeaderCart();
+			}
+
+			function updateHeaderCart() {
+				const cart = getCart();
+				const totalCount = cart.reduce((sum, item) => sum + (Number(item.quantity) || 1), 0);
+				const subtotal = cart.reduce((sum, item) => sum + ((Number(item.price) || 0) * (Number(item.quantity) || 1)), 0);
+
+				document.querySelectorAll('.cart-count, .mini-cart-count, .count, .cart-button .badge').forEach(el => {
+					el.textContent = totalCount;
+				});
+				document.querySelectorAll('.cart-total, .cart-subtotal, .mini-cart-total, .cart-price').forEach(el => {
+					el.textContent = '£' + subtotal.toFixed(2);
+				});
+			}
+
+			function getAddress() {
+				try {
+					const data = localStorage.getItem(STORAGE_ADDRESS);
+					if (data) {
+						const parsed = JSON.parse(data);
+						if (parsed.phone === '9805996874' || !checkUKPhone(parsed.phone).valid) {
+							parsed.phone = DEFAULT_ADDRESS.phone;
+							parsed.address = DEFAULT_ADDRESS.address;
+							try { localStorage.setItem(STORAGE_ADDRESS, JSON.stringify(parsed)); } catch (e) {}
+						}
+						return parsed;
+					}
+				} catch (e) {}
+				return DEFAULT_ADDRESS;
+			}
+
+			function renderAddress() {
+				const addr = getAddress();
+				const nameEl = document.getElementById('display-recipient-name');
+				const phoneEl = document.getElementById('display-recipient-phone');
+				const tagEl = document.getElementById('display-address-tag');
+				const fullEl = document.getElementById('display-address-full');
+				const landmarkEl = document.getElementById('display-address-landmark');
+				const phoneBadge = document.getElementById('display-phone-badge');
+				const phoneAlert = document.getElementById('address-phone-alert');
+
+				const phoneCheck = checkUKPhone(addr.phone);
+
+				if (nameEl) nameEl.textContent = addr.name || DEFAULT_ADDRESS.name;
+				if (phoneEl) phoneEl.textContent = addr.phone || DEFAULT_ADDRESS.phone;
+				if (tagEl) tagEl.textContent = addr.tag || 'OFFICE';
+				if (fullEl) fullEl.textContent = addr.address || DEFAULT_ADDRESS.address;
+				if (landmarkEl) landmarkEl.textContent = addr.note || DEFAULT_ADDRESS.note;
+
+				if (phoneBadge) {
+					phoneBadge.style.display = 'inline-block';
+					if (phoneCheck.valid) {
+						phoneBadge.className = 'badge bg-success text-white ms-2';
+						phoneBadge.textContent = '✓ UK Phone Verified';
+					} else {
+						phoneBadge.className = 'badge bg-danger text-white ms-2';
+						phoneBadge.textContent = '⚠️ Invalid UK Phone';
+					}
+				}
+				if (phoneAlert) {
+					phoneAlert.style.display = phoneCheck.valid ? 'none' : 'block';
+				}
+
+				// Pre-fill modal
+				const modalName = document.getElementById('modal-name-input');
+				const modalPhone = document.getElementById('modal-phone-input');
+				const modalTag = document.getElementById('modal-tag-input');
+				const modalPostcode = document.getElementById('modal-postcode-input');
+				const modalAddress = document.getElementById('modal-address-input');
+				const modalLandmark = document.getElementById('modal-landmark-input');
+
+				if (modalName) modalName.value = addr.name || DEFAULT_ADDRESS.name;
+				if (modalPhone) {
+					modalPhone.value = addr.phone || DEFAULT_ADDRESS.phone;
+					validatePhoneLive();
+				}
+				if (modalTag) modalTag.value = addr.tag || 'OFFICE';
+				if (modalPostcode) {
+					modalPostcode.value = addr.postcode || 'SE10 8NB';
+					if (typeof validatePostcodeLive === 'function') validatePostcodeLive();
+				}
+				if (modalAddress) modalAddress.value = addr.address || DEFAULT_ADDRESS.address;
+				if (modalLandmark) modalLandmark.value = addr.note || DEFAULT_ADDRESS.note;
+			}
+
+			let voucherPercent = 0;
+			let appliedVoucherCode = '';
+
+			function renderCheckout() {
+				const container = document.getElementById('checkout-package-items-container');
+				const proceedBtn = document.getElementById('btn-proceed-pay');
+				const cart = getCart();
+
+				if (!container) return;
+
+				if (cart.length === 0) {
+					container.innerHTML = `
+						<div class="p-4 text-center" style="background: #fafafa; border: 1px dashed #cbd5e1;">
+							<div style="font-size: 32px; color: #94a3b8; margin-bottom: 8px;">
+								<i class="klb-icon-shopping-cart-3"></i>
+							</div>
+							<h5 style="font-size: 15px; font-weight: 700; color: #0f172a; margin-bottom: 4px;">Your Basket is Empty</h5>
+							<p style="font-size: 12px; color: #64748b; margin-bottom: 16px;">Add items to your cart before proceeding to checkout.</p>
+							<a href="/shop/" class="btn btn-primary text-12 fw-bold px-4 py-2" style="background: #634c9f; border-color: #634c9f; border-radius: 0; text-decoration: none;">
+								Browse Shop Catalog
+							</a>
+						</div>
+					`;
+
+					document.getElementById('summary-items-count').textContent = '0';
+					document.getElementById('summary-items-total').textContent = '0.00';
+					document.getElementById('summary-delivery-fee').textContent = '£0.00';
+					document.getElementById('summary-total-val').textContent = '0.00';
+					document.getElementById('package-delivery-price-badge').textContent = '£0.00';
+					document.getElementById('summary-discount-row').style.display = 'none';
+
+					if (proceedBtn) {
+						proceedBtn.classList.add('disabled');
+						proceedBtn.setAttribute('disabled', 'disabled');
+						proceedBtn.style.pointerEvents = 'none';
+						proceedBtn.style.opacity = '0.5';
+					}
+					return;
+				}
+
+				if (proceedBtn) {
+					proceedBtn.classList.remove('disabled');
+					proceedBtn.removeAttribute('disabled');
+					proceedBtn.style.pointerEvents = 'auto';
+					proceedBtn.style.opacity = '1';
+				}
+
+				// Render real package items
+				container.innerHTML = cart.map(item => {
+					const price = Number(item.price) || 0;
+					const qty = Number(item.quantity) || 1;
+					const lineTotal = (price * qty).toFixed(2);
+					const imgSrc = item.image || '/static/web/images/1-16-500x500.jpg';
+
+					return `
+						<div class="checkout-item-row" data-id="${item.id}">
+							<div class="checkout-item-thumb">
+								<img src="${escapeHTML(imgSrc)}" alt="${escapeHTML(item.title)}">
+							</div>
+
+							<div class="checkout-item-info">
+								<h4 class="checkout-item-title">${escapeHTML(item.title)}</h4>
+								<p class="checkout-item-meta">
+									Fresh Farm Harvest &bull; Chilled Cold-Chain Packed &bull; In Stock
+								</p>
+							</div>
+
+							<div class="checkout-item-price-col">
+								<span class="checkout-item-price">&pound;${lineTotal}</span>
+								<button type="button" class="checkout-item-trash-btn btn-del-item" data-id="${item.id}" title="Remove item from order">
+									<i class="klb-icon-trash-2"></i>
+								</button>
+							</div>
+
+							<div class="checkout-item-qty">
+								Qty: <strong>${qty}</strong>
+							</div>
+						</div>
+					`;
+				}).join('');
+
+				// Calculate Totals
+				const subtotal = cart.reduce((sum, item) => sum + ((Number(item.price) || 0) * (Number(item.quantity) || 1)), 0);
+				const totalCount = cart.reduce((sum, item) => sum + (Number(item.quantity) || 1), 0);
+				const isFreeDelivery = subtotal >= 40.0;
+				const deliveryFee = isFreeDelivery ? 0.0 : 3.99;
+				const deliveryText = isFreeDelivery ? 'FREE' : '£3.99';
+				const discount = voucherPercent > 0 ? (subtotal * (voucherPercent / 100)) : 0;
+				const grandTotal = Math.max(0, subtotal + deliveryFee - discount);
+
+				// Update Summary Elements
+				document.getElementById('summary-items-count').textContent = totalCount;
+				document.getElementById('summary-items-total').textContent = subtotal.toFixed(2);
+				document.getElementById('summary-delivery-fee').textContent = deliveryText;
+				document.getElementById('package-delivery-price-badge').textContent = deliveryText;
+				document.getElementById('summary-total-val').textContent = grandTotal.toFixed(2);
+
+				const modalPayAmount = document.getElementById('modal-pay-amount');
+				if (modalPayAmount) modalPayAmount.textContent = grandTotal.toFixed(2);
+
+				const discountRow = document.getElementById('summary-discount-row');
+				const discountVal = document.getElementById('summary-discount-val');
+				if (discount > 0) {
+					discountRow.style.display = 'flex';
+					discountVal.textContent = discount.toFixed(2);
+				} else {
+					discountRow.style.display = 'none';
+				}
+
+				// Attach trash remove listeners
+				container.querySelectorAll('.btn-del-item').forEach(btn => {
+					btn.addEventListener('click', function() {
+						const id = this.getAttribute('data-id');
+						if (confirm('Are you sure you want to remove this item from your package?')) {
+							let currentCart = getCart();
+							currentCart = currentCart.filter(item => String(item.id) !== String(id));
+							saveCart(currentCart);
+							renderCheckout();
+						}
+					});
+				});
+
+				// Save summary for payment screen
+				try {
+					sessionStorage.setItem('teraifood_checkout_summary', JSON.stringify({
+						subtotal: subtotal,
+						deliveryFee: deliveryFee,
+						deliveryText: deliveryText,
+						discount: discount,
+						grandTotal: grandTotal,
+						totalCount: totalCount,
+						appliedVoucher: appliedVoucherCode
+					}));
+				} catch (e) {}
+			}
+
+			// Promotion Code Apply
+			const promoInput = document.getElementById('promo-code-input');
+			const promoBtn = document.getElementById('promo-apply-btn');
+			const promoMsg = document.getElementById('promo-status-msg');
+
+			if (promoBtn && promoInput) {
+				promoBtn.addEventListener('click', function() {
+					const code = promoInput.value.trim().toUpperCase();
+					if (!code) {
+						alert('Please enter a voucher code');
+						return;
+					}
+					if (code === 'TERAI10' || code === 'DARAZ10' || code === 'DISCOUNT10' || code === 'SAVE10') {
+						voucherPercent = 10;
+						appliedVoucherCode = code;
+						promoMsg.style.display = 'block';
+						promoMsg.style.color = '#16a34a';
+						promoMsg.textContent = '✓ Promotion applied: 10% OFF';
+						renderCheckout();
+					} else {
+						promoMsg.style.display = 'block';
+						promoMsg.style.color = '#dc2626';
+						promoMsg.textContent = 'Invalid promo code. Try "TERAI10" for 10% off!';
+					}
+				});
+			}
+
+			// Address Edit Modal Logic
+			const editAddressBtn = document.getElementById('edit-address-btn');
+			const addressModal = document.getElementById('address-modal');
+			const closeAddressModalBtn = document.getElementById('close-address-modal-btn');
+			const cancelAddressModalBtn = document.getElementById('cancel-address-modal-btn');
+			const saveAddressModalBtn = document.getElementById('save-address-modal-btn');
+
+			const modalPhoneInput = document.getElementById('modal-phone-input');
+			const phoneFeedback = document.getElementById('modal-phone-feedback');
+			const phoneIcon = document.getElementById('modal-phone-icon');
+
+			function validatePhoneLive() {
+				if (!modalPhoneInput) return false;
+				const val = modalPhoneInput.value.trim();
+				if (!val) {
+					modalPhoneInput.style.borderColor = '#e2e8f0';
+					if (phoneFeedback) {
+						phoneFeedback.textContent = 'Please enter a UK contact number (e.g. 07946 091234 or +44 7946 091234)';
+						phoneFeedback.className = 'text-11 mt-1 text-muted';
+					}
+					if (phoneIcon) phoneIcon.style.display = 'none';
+					return false;
+				}
+
+				const res = checkUKPhone(val);
+				if (res.valid) {
+					modalPhoneInput.style.borderColor = '#16a34a';
+					modalPhoneInput.style.backgroundColor = '#f0fdf4';
+					if (phoneFeedback) {
+						phoneFeedback.textContent = '✓ Valid UK contact number';
+						phoneFeedback.className = 'text-11 mt-1 text-success';
+					}
+					if (phoneIcon) {
+						phoneIcon.style.display = 'block';
+						phoneIcon.innerHTML = '<i class="klb-icon-check text-success" style="font-weight: 700;"></i>';
+					}
+					return true;
+				} else {
+					modalPhoneInput.style.borderColor = '#dc2626';
+					modalPhoneInput.style.backgroundColor = '#fef2f2';
+					if (phoneFeedback) {
+						phoneFeedback.textContent = '⚠️ ' + res.error;
+						phoneFeedback.className = 'text-11 mt-1 text-danger';
+					}
+					if (phoneIcon) {
+						phoneIcon.style.display = 'block';
+						phoneIcon.innerHTML = '<i class="klb-icon-x text-danger" style="font-weight: 700;"></i>';
+					}
+					return false;
+				}
+			}
+
+			if (modalPhoneInput) {
+				['input', 'keyup', 'blur', 'change'].forEach(evt => {
+					modalPhoneInput.addEventListener(evt, validatePhoneLive);
+				});
+			}
+
+			const modalPostcodeInput = document.getElementById('modal-postcode-input');
+			const postcodeFeedback = document.getElementById('modal-postcode-feedback');
+			const postcodeIcon = document.getElementById('modal-postcode-icon');
+
+			function validatePostcodeLive(evt) {
+				if (!modalPostcodeInput) return false;
+				const original = modalPostcodeInput.value;
+				const upper = original.toUpperCase();
+				if (original !== upper) {
+					const start = modalPostcodeInput.selectionStart;
+					const end = modalPostcodeInput.selectionEnd;
+					modalPostcodeInput.value = upper;
+					if (start !== null) modalPostcodeInput.setSelectionRange(start, end);
+				}
+				const val = modalPostcodeInput.value.trim();
+				if (!val) {
+					modalPostcodeInput.style.borderColor = '#e2e8f0';
+					modalPostcodeInput.style.backgroundColor = '#ffffff';
+					if (postcodeFeedback) {
+						postcodeFeedback.textContent = 'Please enter your UK delivery postcode (e.g. SW1A 1AA or SE10 8NB)';
+						postcodeFeedback.className = 'text-11 mt-1 text-muted';
+					}
+					if (postcodeIcon) postcodeIcon.style.display = 'none';
+					return false;
+				}
+
+				const res = checkUKPostcode(val);
+				if (res.valid) {
+					modalPostcodeInput.style.borderColor = '#16a34a';
+					modalPostcodeInput.style.backgroundColor = '#f0fdf4';
+					if (postcodeFeedback) {
+						postcodeFeedback.textContent = '✓ Valid UK postcode (' + res.formatted + ')';
+						postcodeFeedback.className = 'text-11 mt-1 text-success';
+					}
+					if (postcodeIcon) {
+						postcodeIcon.style.display = 'block';
+						postcodeIcon.innerHTML = '<i class="klb-icon-check text-success" style="font-weight: 700;"></i>';
+					}
+					if (evt && evt.type === 'blur') {
+						modalPostcodeInput.value = res.formatted;
+					}
+					return true;
+				} else {
+					const cleanLen = val.replace(/\s+/g, '').length;
+					if ((evt && evt.type === 'blur') || cleanLen >= 5) {
+						modalPostcodeInput.style.borderColor = '#dc2626';
+						modalPostcodeInput.style.backgroundColor = '#fef2f2';
+						if (postcodeFeedback) {
+							postcodeFeedback.textContent = '⚠️ ' + res.error;
+							postcodeFeedback.className = 'text-11 mt-1 text-danger';
+						}
+						if (postcodeIcon) {
+							postcodeIcon.style.display = 'block';
+							postcodeIcon.innerHTML = '<i class="klb-icon-x text-danger" style="font-weight: 700;"></i>';
+						}
+					} else {
+						modalPostcodeInput.style.borderColor = '#94a3b8';
+						modalPostcodeInput.style.backgroundColor = '#ffffff';
+						if (postcodeFeedback) {
+							postcodeFeedback.textContent = 'Entering UK postcode... (e.g. SW1A 1AA)';
+							postcodeFeedback.className = 'text-11 mt-1 text-muted';
+						}
+						if (postcodeIcon) postcodeIcon.style.display = 'none';
+					}
+					return false;
+				}
+			}
+
+			if (modalPostcodeInput) {
+				['input', 'keyup', 'blur', 'change'].forEach(evt => {
+					modalPostcodeInput.addEventListener(evt, validatePostcodeLive);
+				});
+			}
+
+			if (editAddressBtn && addressModal) {
+				editAddressBtn.addEventListener('click', function(e) {
+					e.preventDefault();
+					addressModal.style.display = 'flex';
+					if (modalPhoneInput) {
+						validatePhoneLive();
+						setTimeout(() => modalPhoneInput.focus(), 100);
+					}
+					if (modalPostcodeInput) {
+						validatePostcodeLive();
+					}
+				});
+
+				function closeAddressModal() {
+					addressModal.style.display = 'none';
+				}
+				if (closeAddressModalBtn) closeAddressModalBtn.addEventListener('click', closeAddressModal);
+				if (cancelAddressModalBtn) cancelAddressModalBtn.addEventListener('click', closeAddressModal);
+
+				if (saveAddressModalBtn) {
+					saveAddressModalBtn.addEventListener('click', function() {
+						const name = document.getElementById('modal-name-input').value.trim();
+						const phone = document.getElementById('modal-phone-input').value.trim();
+						const tag = document.getElementById('modal-tag-input').value;
+						const postcode = modalPostcodeInput ? modalPostcodeInput.value.trim() : '';
+						const address = document.getElementById('modal-address-input').value.trim();
+						const landmark = document.getElementById('modal-landmark-input').value.trim();
+
+						if (!name || !phone || !address || !postcode) {
+							alert('Please complete all required fields including UK postcode.');
+							return;
+						}
+
+						const phoneRes = checkUKPhone(phone);
+						if (!phoneRes.valid) {
+							validatePhoneLive();
+							modalPhoneInput.focus();
+							alert('Please enter a valid UK contact number (e.g. 07946 091234 or +44 7946 091234).');
+							return;
+						}
+
+						const pcRes = checkUKPostcode(postcode);
+						if (!pcRes.valid) {
+							validatePostcodeLive({ type: 'blur' });
+							if (modalPostcodeInput) modalPostcodeInput.focus();
+							alert(pcRes.error || 'Please enter a valid UK postcode.');
+							return;
+						}
+
+						const newAddr = { name, phone: phoneRes.clean, tag, postcode: pcRes.formatted, address, note: landmark };
+						try {
+							localStorage.setItem(STORAGE_ADDRESS, JSON.stringify(newAddr));
+						} catch (e) {}
+
+						renderAddress();
+						closeAddressModal();
+					});
+				}
+			}
+
+			// Invoice Edit Link
+			const editInvoiceBtn = document.getElementById('edit-invoice-btn');
+			if (editInvoiceBtn) {
+				editInvoiceBtn.addEventListener('click', function(e) {
+					e.preventDefault();
+					const newEmail = prompt('Enter billing invoice email address:', document.getElementById('display-invoice-email').textContent);
+					if (newEmail && newEmail.includes('@')) {
+						document.getElementById('display-invoice-email').textContent = newEmail.trim();
+					}
+				});
+			}
+
+			// Proceed to Pay (Validates everything on frontend BEFORE submit)
+			const proceedPayBtn = document.getElementById('btn-proceed-pay');
+			if (proceedPayBtn) {
+				proceedPayBtn.addEventListener('click', function(e) {
+					const cart = getCart();
+					if (cart.length === 0) {
+						e.preventDefault();
+						alert('Your basket is empty. Please add items to proceed.');
+						return;
+					}
+
+					const addr = getAddress();
+					const phoneRes = checkUKPhone(addr.phone);
+					if (!phoneRes.valid) {
+						e.preventDefault();
+						alert('Please enter a valid UK contact number before proceeding to payment.');
+						if (addressModal) {
+							addressModal.style.display = 'flex';
+							if (modalPhoneInput) {
+								modalPhoneInput.focus();
+								validatePhoneLive();
+							}
+						}
+						return;
+					}
+
+					const rawPostcode = addr.postcode || (addr.address ? addr.address.match(/[A-Z]{1,2}[0-9][A-Z0-9]?\s*[0-9][A-Z]{2}/i)?.[0] : '');
+					const pcRes = checkUKPostcode(rawPostcode);
+					if (!pcRes.valid) {
+						e.preventDefault();
+						alert('Please enter a valid UK postcode before proceeding to payment.');
+						if (addressModal) {
+							addressModal.style.display = 'flex';
+							if (modalPostcodeInput) {
+								modalPostcodeInput.focus();
+								validatePostcodeLive({ type: 'blur' });
+							}
+						}
+						return;
+					}
+					// Will navigate naturally to {% url 'web:payment' %}
+				});
+			}
+
+			// Initialize
+			renderAddress();
+			renderCheckout();
+		});
+	</script>
+	<script src="{% static 'web/' %}js/terai-interactive.js?v=drawer-close-only-v1"></script>
+
+	{% include 'web/includes/mobile-navbar.html' %}
+
+
+
+</body>
+</html>

@@ -1,0 +1,1313 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta name="customer-authenticated" content="{% if user.is_authenticated %}true{% else %}false{% endif %}">
+	<meta charset="UTF-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+	<title>Select Payment Method – Terai Food UK | Secure UK Checkout</title>
+	<meta name="description" content="Choose your preferred UK payment method: Credit or Debit Card (Visa, Mastercard, Amex), Apple Pay, Google Pay, PayPal, Klarna, or Cash on Cold-Chain Delivery.">
+	<link rel="canonical" href="{% url 'web:payment' %}">
+
+	<link rel="icon" href="{% static 'web/images/favicon-32x32.png' %}" sizes="32x32" type="image/png">
+	<link rel="icon" href="{% static 'web/images/teraifood-icon.svg' %}" type="image/svg+xml">
+	<link rel="apple-touch-icon" href="{% static 'web/images/apple-touch-icon.png' %}">
+
+	<!-- Preconnect Google Fonts with secure HTTPS -->
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet">
+
+	<link rel="stylesheet" id="bootstrap-css" href="{% static 'web/' %}css/bootstrap.min.css" media="all">
+	<link rel="stylesheet" id="grogin-klbtheme-icons-css" href="{% static 'web/' %}css/klbtheme-icons.css" media="all">
+	<link rel="stylesheet" id="grogin-klbtheme-social-css" href="{% static 'web/' %}css/klbtheme-social.css" media="all">
+	<link rel="stylesheet" id="typography-css" href="{% static 'web/' %}css/typography-min.css" media="all">
+	<link rel="stylesheet" id="grogin-spaces-css" href="{% static 'web/' %}css/spaces-min.css" media="all">
+	<link rel="stylesheet" id="colors-min-css" href="{% static 'web/' %}css/colors-min.css" media="all">
+	<link rel="stylesheet" id="grogin-base-css" href="{% static 'web/' %}css/base.css" media="all">
+	<link rel="stylesheet" id="grogin-style-css" href="{% static 'web/' %}css/style.css" media="all">
+	<link rel="stylesheet" id="terai-interactive-css" href="{% static 'web/' %}css/terai-interactive.css?v=overlay-lifecycle-v6" media="all">
+
+	<style>
+		/* Global Zero Border Radius & High Contrast Sharp Styling */
+		.terai-payment-page,
+		.terai-payment-page *,
+		.terai-payment-page .btn,
+		.terai-payment-page .form-control,
+		.terai-payment-page .badge,
+		.terai-payment-page .alert,
+		.terai-payment-page input,
+		.terai-payment-page select,
+		.terai-payment-page textarea {
+			border-radius: 0 !important;
+		}
+
+		body.terai-payment-page {
+			font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+			background-color: #eff0f5;
+			color: #0f172a;
+		}
+
+		/* Top Navigation Bulk Order CTA */
+		.nav-bulk-order-cta {
+			background: #f5f3ff;
+			color: #634c9f !important;
+			border: 1px solid #ede9fe;
+			padding: 7px 14px !important;
+			font-weight: 700 !important;
+			transition: all 0.2s ease;
+		}
+		.nav-bulk-order-cta:hover {
+			background: #634c9f !important;
+			color: #ffffff !important;
+		}
+
+		/* Clean Breadcrumbs Bar */
+		.payment-breadcrumbs-wrapper {
+			background: #ffffff;
+			border-bottom: 1px solid #e2e8f0;
+			padding: 8px 0;
+		}
+		.payment-breadcrumbs {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			font-size: 12px;
+		}
+		.payment-breadcrumbs a {
+			color: #64748b;
+			text-decoration: none;
+			font-weight: 500;
+			transition: color 0.15s ease;
+		}
+		.payment-breadcrumbs a:hover {
+			color: #634c9f;
+		}
+		.payment-breadcrumbs .breadcrumb-separator {
+			color: #94a3b8;
+			font-size: 10px;
+			display: inline-flex;
+			align-items: center;
+		}
+		.payment-breadcrumbs .breadcrumb-current {
+			color: #0f172a;
+			font-weight: 600;
+		}
+
+		/* Main Content Layout */
+		.payment-main-layout {
+			padding: 20px 0 60px;
+		}
+		.payment-section-title {
+			font-size: 17px;
+			font-weight: 700;
+			color: #212121;
+			margin-bottom: 16px;
+			letter-spacing: -0.2px;
+		}
+
+		.payment-layout-row {
+			display: flex;
+			align-items: flex-start;
+			gap: 16px;
+			margin: 0;
+		}
+
+		/* Left Area: ~68% */
+		.payment-methods-col {
+			flex: 1;
+			min-width: 0;
+			display: flex;
+			flex-direction: column;
+			gap: 16px;
+		}
+
+		/* Right Area: ~32% */
+		.payment-summary-col {
+			width: 340px;
+			flex: 0 0 340px;
+		}
+
+		/* ========================================================
+		   UK PAYMENT METHOD SELECTION TILES (MATCHING DARAZ GRID)
+		   ======================================================== */
+		.payment-tiles-grid {
+			display: grid;
+			grid-template-columns: repeat(5, 1fr);
+			gap: 10px;
+		}
+		@media (max-width: 1200px) {
+			.payment-tiles-grid {
+				grid-template-columns: repeat(3, 1fr);
+			}
+		}
+		@media (max-width: 768px) {
+			.payment-tiles-grid {
+				grid-template-columns: repeat(2, 1fr);
+			}
+		}
+
+		.payment-tile-card {
+			background: #ffffff;
+			border: 1px solid #cbd5e1;
+			padding: 16px 10px 14px;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			justify-content: center;
+			text-align: center;
+			cursor: pointer;
+			transition: all 0.15s ease;
+			box-sizing: border-box;
+			min-height: 105px;
+			position: relative;
+		}
+		.payment-tile-card:hover {
+			border-color: #0089a7;
+			background: #fafbfc;
+		}
+		.payment-tile-card.is-active {
+			border: 2px solid #0089a7;
+			background: #ffffff;
+		}
+		.payment-tile-card.is-active::after {
+			content: "✓";
+			position: absolute;
+			top: 0;
+			right: 0;
+			background: #0089a7;
+			color: #ffffff;
+			font-size: 10px;
+			font-weight: 800;
+			width: 16px;
+			height: 16px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+		}
+
+		/* Tile Icons */
+		.tile-icon-wrap {
+			height: 32px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			margin-bottom: 8px;
+		}
+		.tile-icon-card {
+			width: 32px;
+			height: 22px;
+			background: #0284c7;
+			border-radius: 2px;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			color: #ffffff;
+			font-size: 13px;
+		}
+		.tile-icon-apple {
+			font-size: 24px;
+			color: #000000;
+			line-height: 1;
+		}
+		.tile-icon-paypal {
+			font-size: 22px;
+			color: #003087;
+			font-weight: 900;
+			font-style: italic;
+		}
+		.tile-icon-klarna {
+			background: #ffb3c7;
+			color: #000000;
+			font-size: 10px;
+			font-weight: 900;
+			padding: 3px 6px;
+			letter-spacing: 0.5px;
+		}
+		.tile-icon-cod {
+			width: 32px;
+			height: 24px;
+			background: #16a34a;
+			color: #ffffff;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			font-size: 14px;
+		}
+
+		.tile-title {
+			font-size: 11.5px;
+			font-weight: 800;
+			color: #212121;
+			margin: 0 0 2px;
+			line-height: 1.25;
+		}
+		.tile-subtitle {
+			font-size: 10px;
+			color: #757575;
+			margin: 0;
+			line-height: 1.2;
+		}
+
+		/* ========================================================
+		   SELECTED PAYMENT FORM CONTAINER (WHITE CARD) - COMPACT
+		   ======================================================== */
+		.payment-form-card {
+			background: #ffffff;
+			border: 1px solid #cbd5e1;
+			padding: 12px 14px;
+			box-sizing: border-box;
+		}
+		.form-card-title {
+			font-size: 12px;
+			font-weight: 800;
+			color: #212121;
+			margin: 0 0 10px;
+			text-transform: uppercase;
+			letter-spacing: 0.4px;
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+		}
+		.btn-add-card-toggle {
+			background: #f0fdfa;
+			border: 1px dashed #0089a7;
+			color: #0089a7;
+			font-size: 11px;
+			font-weight: 800;
+			padding: 3px 8px;
+			cursor: pointer;
+			display: inline-flex;
+			align-items: center;
+			gap: 4px;
+			text-transform: uppercase;
+			transition: all 0.15s ease;
+		}
+		.btn-add-card-toggle:hover {
+			background: #0089a7;
+			color: #ffffff;
+			border-style: solid;
+		}
+
+		/* Saved Cards 2-in-a-row Grid */
+		.saved-cards-grid {
+			display: grid;
+			grid-template-columns: repeat(2, 1fr);
+			gap: 8px;
+			margin-bottom: 8px;
+		}
+		@media (max-width: 600px) {
+			.saved-cards-grid {
+				grid-template-columns: 1fr;
+			}
+		}
+		.saved-card-item {
+			background: #f8fafc;
+			border: 1px solid #cbd5e1;
+			padding: 8px 10px;
+			display: flex;
+			flex-direction: column;
+			gap: 4px;
+			cursor: pointer;
+			position: relative;
+			transition: all 0.15s ease;
+			box-sizing: border-box;
+		}
+		.saved-card-item:hover {
+			border-color: #0089a7;
+			background: #ffffff;
+		}
+		.saved-card-item.is-selected {
+			background: #ffffff;
+			border: 1.5px solid #0089a7;
+			box-shadow: 0 2px 6px rgba(0, 137, 167, 0.08);
+		}
+		.saved-card-item.is-selected::after {
+			content: "✓";
+			position: absolute;
+			top: 0;
+			right: 0;
+			background: #0089a7;
+			color: #ffffff;
+			font-size: 9px;
+			font-weight: 800;
+			width: 14px;
+			height: 14px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+		}
+		.card-item-top {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+		}
+		.card-type-badge {
+			font-size: 9.5px;
+			font-weight: 800;
+			padding: 1px 5px;
+			border: 1px solid #cbd5e1;
+			background: #ffffff;
+			display: inline-flex;
+			align-items: center;
+			gap: 3px;
+		}
+		.card-badge-visa {
+			color: #1a1f71;
+			border-color: #1a1f71;
+		}
+		.card-badge-mastercard {
+			color: #eb001b;
+			border-color: #eb001b;
+		}
+		.card-default-badge {
+			font-size: 8.5px;
+			font-weight: 800;
+			background: #e0f2fe;
+			color: #0369a1;
+			padding: 1px 4px;
+			text-transform: uppercase;
+		}
+		.card-number-masked {
+			font-size: 12px;
+			font-weight: 800;
+			color: #0f172a;
+			letter-spacing: 0.5px;
+			margin: 0;
+		}
+		.card-item-bottom {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			font-size: 10px;
+			color: #64748b;
+		}
+		.card-cvv-inline {
+			display: flex;
+			align-items: center;
+			gap: 4px;
+		}
+		.cvv-mini-input {
+			width: 44px;
+			height: 22px;
+			font-size: 11px;
+			text-align: center;
+			border: 1px solid #cbd5e1;
+			padding: 0 3px;
+			background: #ffffff;
+		}
+		.cvv-mini-input:focus {
+			border-color: #0089a7;
+			outline: none;
+		}
+
+		/* Collapsible / Expandable Add Card Form (Compact) */
+		.add-card-form-box {
+			display: none;
+			background: #f8fafc;
+			border: 1px solid #cbd5e1;
+			padding: 10px 12px;
+			margin-bottom: 8px;
+		}
+		.add-card-form-box.is-open {
+			display: block;
+		}
+		.add-card-form-title {
+			font-size: 11px;
+			font-weight: 800;
+			color: #0f172a;
+			text-transform: uppercase;
+			margin-bottom: 8px;
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+		}
+		.pay-form-group-compact {
+			margin-bottom: 8px;
+		}
+		.pay-form-label-compact {
+			display: block;
+			font-size: 10.5px;
+			font-weight: 700;
+			color: #334155;
+			margin-bottom: 2px;
+		}
+		.pay-form-input-compact {
+			height: 28px;
+			width: 100%;
+			border: 1px solid #cbd5e1;
+			background: #ffffff;
+			padding: 0 8px;
+			font-size: 11.5px;
+			color: #0f172a;
+			box-sizing: border-box;
+		}
+		.pay-form-input-compact:focus {
+			border-color: #0089a7;
+			outline: none;
+		}
+		.btn-save-new-card {
+			height: 28px;
+			background: #0089a7;
+			border: 1px solid #0089a7;
+			color: #ffffff;
+			font-size: 10.5px;
+			font-weight: 800;
+			padding: 0 12px;
+			cursor: pointer;
+			text-transform: uppercase;
+			transition: background 0.15s ease;
+		}
+		.btn-save-new-card:hover {
+			background: #02667d;
+		}
+
+		.payment-detail-panel {
+			display: none;
+		}
+		.payment-detail-panel.is-visible {
+			display: block;
+		}
+
+		.pay-checkbox-label {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			font-size: 11px;
+			color: #616161;
+			cursor: pointer;
+		}
+
+		/* UK Wallet Buttons (Apple Pay / PayPal) */
+		.wallet-pay-btn-apple {
+			height: 42px;
+			width: 100%;
+			max-width: 320px;
+			background: #000000;
+			color: #ffffff;
+			border: 1px solid #000000;
+			font-size: 14px;
+			font-weight: 700;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			gap: 8px;
+			cursor: pointer;
+			transition: opacity 0.15s ease;
+		}
+		.wallet-pay-btn-apple:hover {
+			opacity: 0.88;
+		}
+
+		.wallet-pay-btn-paypal {
+			height: 42px;
+			width: 100%;
+			max-width: 320px;
+			background: #ffc439;
+			color: #003087;
+			border: 1px solid #e0a824;
+			font-size: 14px;
+			font-weight: 800;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			gap: 6px;
+			cursor: pointer;
+			transition: background 0.15s ease;
+		}
+		.wallet-pay-btn-paypal:hover {
+			background: #f4b41a;
+		}
+
+		/* ========================================================
+		   RIGHT SIDEBAR: ORDER SUMMARY (MATCHING DARAZ REFERENCE)
+		   ======================================================== */
+		.payment-summary-card {
+			background: #ffffff;
+			border: 1px solid #cbd5e1;
+			padding: 16px 18px;
+			box-sizing: border-box;
+		}
+		.summary-header-title {
+			font-size: 14px;
+			font-weight: 800;
+			color: #212121;
+			margin: 0 0 14px;
+		}
+		.summary-line-item {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			font-size: 11.5px;
+			color: #616161;
+			margin-bottom: 12px;
+			line-height: 1.35;
+		}
+		.summary-line-val {
+			font-weight: 700;
+			color: #212121;
+			margin-left: 8px;
+		}
+		.summary-total-container {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			border-top: 1px solid #f1f5f9;
+			padding-top: 12px;
+			margin-top: 8px;
+			margin-bottom: 16px;
+		}
+		.summary-total-text {
+			font-size: 13px;
+			font-weight: 800;
+			color: #212121;
+		}
+		.summary-total-amount {
+			font-size: 19px;
+			font-weight: 800;
+			color: #634c9f;
+			line-height: 1.1;
+		}
+
+		/* Big Purple Confirm & Pay Button */
+		.btn-pay-confirm {
+			width: 100%;
+			height: 40px;
+			background: #634c9f;
+			border: 1px solid #634c9f;
+			color: #ffffff;
+			font-size: 13px;
+			font-weight: 800;
+			text-transform: uppercase;
+			letter-spacing: 0.5px;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			gap: 6px;
+			cursor: pointer;
+			text-decoration: none;
+			transition: background 0.15s ease;
+		}
+		.btn-pay-confirm:hover {
+			background: #503d82;
+			border-color: #503d82;
+			color: #ffffff;
+		}
+
+		/* Security badges under summary */
+		.security-trust-box {
+			margin-top: 14px;
+			padding-top: 12px;
+			border-top: 1px solid #f1f5f9;
+			display: flex;
+			flex-direction: column;
+			gap: 6px;
+		}
+		.security-trust-item {
+			display: flex;
+			align-items: center;
+			gap: 6px;
+			font-size: 10.5px;
+			color: #616161;
+		}
+		.security-trust-item i {
+			color: #16a34a;
+			font-size: 12px;
+		}
+
+		/* Floating Messages Pill */
+		.floating-message-btn {
+			position: fixed;
+			bottom: 24px;
+			right: 24px;
+			background: #ffffff;
+			border: 1px solid #cbd5e1;
+			box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+			padding: 7px 14px;
+			font-size: 12px;
+			font-weight: 800;
+			color: #0f172a;
+			display: inline-flex;
+			align-items: center;
+			gap: 6px;
+			text-decoration: none;
+			z-index: 999;
+			cursor: pointer;
+			transition: all 0.15s ease;
+		}
+		.floating-message-btn:hover {
+			background: #0f172a;
+			color: #ffffff;
+			border-color: #0f172a;
+		}
+		.floating-message-btn i {
+			color: #634c9f;
+			font-size: 14px;
+		}
+
+		/* Success Receipt Modal */
+		.custom-modal-backdrop {
+			position: fixed;
+			top: 0;
+			left: 0;
+			width: 100%;
+			height: 100%;
+			background: rgba(0, 0, 0, 0.5);
+			display: none;
+			align-items: center;
+			justify-content: center;
+			z-index: 1050;
+		}
+		.custom-modal-card {
+			background: #ffffff;
+			width: 460px;
+			max-width: 90%;
+			border: 1px solid #cbd5e1;
+			box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+			box-sizing: border-box;
+		}
+
+		/* Order Flow Stepper (Step 3 of 3) */
+		.payment-flow-stepper-bar {
+			background: #ffffff;
+			border-bottom: 1px solid #e2e8f0;
+			padding: 7px 0;
+		}
+		.order-flow-stepper {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+		}
+		.flow-step-pill {
+			display: inline-flex;
+			align-items: center;
+			gap: 6px;
+			padding: 4px 10px;
+			font-size: 11.5px;
+			font-weight: 600;
+			border: 1px solid transparent;
+			transition: all 0.15s ease;
+			border-radius: 0 !important;
+		}
+		.flow-step-prev {
+			color: #634c9f;
+			background: #f5f3ff;
+			border-color: #ede9fe;
+		}
+		.flow-step-prev:hover {
+			background: #634c9f;
+			color: #ffffff;
+		}
+		.flow-step-active {
+			background: #0f172a;
+			color: #ffffff;
+			font-weight: 700;
+		}
+		.flow-step-next {
+			color: #94a3b8;
+			background: #f8fafc;
+			border-color: #e2e8f0;
+		}
+		.step-num {
+			width: 16px;
+			height: 16px;
+			border-radius: 50% !important;
+			background: rgba(255, 255, 255, 0.25);
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			font-size: 9.5px;
+			font-weight: 700;
+		}
+		.flow-step-prev .step-num {
+			background: #634c9f;
+			color: #ffffff;
+		}
+		.flow-step-prev:hover .step-num {
+			background: #ffffff;
+			color: #634c9f;
+		}
+
+		/* Sidebar Flow Back Buttons */
+		.btn-sidebar-back {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			gap: 6px;
+			width: 100%;
+			height: 36px;
+			background: #ffffff;
+			border: 1px solid #cbd5e1;
+			color: #334155;
+			font-size: 12px;
+			font-weight: 600;
+			transition: all 0.15s ease;
+			cursor: pointer;
+			border-radius: 0 !important;
+		}
+		.btn-sidebar-back:hover {
+			background: #f8fafc;
+			border-color: #634c9f;
+			color: #634c9f;
+		}
+		.btn-sidebar-back-primary {
+			border-color: #634c9f;
+			color: #634c9f;
+			background: #f5f3ff;
+			font-weight: 700;
+		}
+		.btn-sidebar-back-primary:hover {
+			background: #634c9f;
+			color: #ffffff;
+		}
+
+		/* Responsive Breakdown */
+		@media (max-width: 991px) {
+			.payment-layout-row {
+				flex-direction: column;
+			}
+			.payment-summary-col {
+				width: 100%;
+				flex: 0 0 100%;
+			}
+		}
+	</style>
+  <link rel="stylesheet" href="{% static 'web/css/branding.css' %}?v=clean-search-v1">
+<link rel="stylesheet" href="{% static 'web/css/font-awesome.min.css' %}">
+</head>
+<body class="page-template-default page terai-payment-page">
+{% include 'catalog/storefront/assets.html' with include_drawer=True %}
+
+	<div id="page" class="site">
+		{% include 'web/header.html' with active_page='checkout' %}
+
+		<!-- Clean Breadcrumbs Bar -->
+		<div class="payment-breadcrumbs-wrapper">
+			<div class="container-fluid px-3 px-xl-4">
+				<nav class="payment-breadcrumbs" aria-label="breadcrumb">
+					<a href="{% url 'web:home' %}">Home</a>
+					<span class="breadcrumb-separator"><i class="klb-icon-arrow-right" style="font-size: 9px;"></i></span>
+					<a href="{% url 'web:cart' %}">Shopping Cart</a>
+					<span class="breadcrumb-separator"><i class="klb-icon-arrow-right" style="font-size: 9px;"></i></span>
+					<a href="{% url 'web:checkout' %}">Checkout</a>
+					<span class="breadcrumb-separator"><i class="klb-icon-arrow-right" style="font-size: 9px;"></i></span>
+					<span class="breadcrumb-current">Select Payment Method</span>
+				</nav>
+			</div>
+		</div>
+
+		<!-- Order Flow Stepper (Step 3 of 3) -->
+		<div class="payment-flow-stepper-bar">
+			<div class="container-fluid px-3 px-xl-4">
+				<div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+					<div class="order-flow-stepper">
+						<a href="{% url 'web:cart' %}" class="flow-step-pill flow-step-prev text-decoration-none" title="Return to Shopping Cart">
+							<i class="klb-icon-arrow-left"></i>
+							<span class="step-num">1</span>
+							<span>Shopping Cart</span>
+						</a>
+						<i class="klb-icon-arrow-right text-muted" style="font-size: 9px;"></i>
+						<a href="{% url 'web:checkout' %}" class="flow-step-pill flow-step-prev text-decoration-none" title="Return to Delivery Address">
+							<i class="klb-icon-arrow-left"></i>
+							<span class="step-num">2</span>
+							<span>Delivery Address</span>
+						</a>
+						<i class="klb-icon-arrow-right text-muted" style="font-size: 9px;"></i>
+						<div class="flow-step-pill flow-step-active">
+							<span class="step-num">3</span>
+							<span>Payment Method</span>
+						</div>
+					</div>
+					<div class="d-flex align-items-center gap-3">
+						<a href="{% url 'web:checkout' %}" class="text-decoration-none text-12 text-muted fw-semibold hover-primary" title="Go back to delivery address and packages">
+							<i class="klb-icon-arrow-left me-1"></i> Back to Delivery Address
+						</a>
+						<span class="text-muted" style="font-size: 11px;">|</span>
+						<a href="{% url 'web:cart' %}" class="text-decoration-none text-12 text-muted fw-semibold hover-primary" title="Go back to shopping cart">
+							<i class="klb-icon-arrow-left me-1"></i> Back to Cart
+						</a>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Main Payment Layout (Daraz Architecture with UK Methods) -->
+		<main class="payment-main-layout">
+			<div class="container-fluid px-3 px-xl-4">
+				
+				<h2 class="payment-section-title">Select Payment Method</h2>
+
+				<div class="payment-layout-row">
+
+					<!-- LEFT COLUMN: ~68% UK Payment Selection & Input Details -->
+					<div class="payment-methods-col">
+
+						<!-- UK Payment Method Selection Tiles (Matching Reference Grid) -->
+						<div class="payment-tiles-grid" role="tablist">
+							
+							<!-- Tile 1: Credit / Debit Card -->
+							<div class="payment-tile-card is-active" data-method="card" role="tab" tabindex="0">
+								<div class="tile-icon-wrap">
+									<div class="tile-icon-card">
+										<i class="klb-icon-credit-card"></i>
+									</div>
+								</div>
+								<h4 class="tile-title">Credit/Debit Card</h4>
+								<p class="tile-subtitle">Visa, Mastercard, Amex</p>
+							</div>
+
+							<!-- Tile 2: Apple Pay / Google Pay -->
+							<div class="payment-tile-card" data-method="applepay" role="tab" tabindex="0">
+								<div class="tile-icon-wrap">
+									<span class="tile-icon-apple"></span>
+								</div>
+								<h4 class="tile-title">Apple Pay / GPay</h4>
+								<p class="tile-subtitle">Instant UK 1-Click</p>
+							</div>
+
+							<!-- Tile 3: PayPal -->
+							<div class="payment-tile-card" data-method="paypal" role="tab" tabindex="0">
+								<div class="tile-icon-wrap">
+									<span class="tile-icon-paypal">P</span>
+								</div>
+								<h4 class="tile-title">PayPal UK</h4>
+								<p class="tile-subtitle">PayPal &amp; Pay in 3</p>
+							</div>
+
+							<!-- Tile 4: Klarna Pay in 3 -->
+							<div class="payment-tile-card" data-method="klarna" role="tab" tabindex="0">
+								<div class="tile-icon-wrap">
+									<span class="tile-icon-klarna">Klarna.</span>
+								</div>
+								<h4 class="tile-title">Klarna Pay Later</h4>
+								<p class="tile-subtitle">3 Interest-free slices</p>
+							</div>
+
+							<!-- Tile 5: Cash on Delivery -->
+							<div class="payment-tile-card" data-method="cod" role="tab" tabindex="0">
+								<div class="tile-icon-wrap">
+									<div class="tile-icon-cod">
+										<i class="klb-icon-truck"></i>
+									</div>
+								</div>
+								<h4 class="tile-title">Cash on Delivery</h4>
+								<p class="tile-subtitle">Pay upon refrigerated arrival</p>
+							</div>
+
+						</div>
+
+						<!-- Payment Detail Form Container -->
+						<div class="payment-form-card">
+
+							<!-- PANEL 1: Credit / Debit Card -->
+							<div class="payment-detail-panel is-visible" id="panel-card"><p>Secure payment details will appear here.</p></div>
+
+                            <!-- PANEL 2: Apple Pay / GPay -->
+							<div class="payment-detail-panel" id="panel-applepay">
+								<div class="form-card-title">
+									<span>Instant UK Mobile Payment</span>
+									<span class="text-11 text-success fw-bold"><i class="klb-icon-check-circle me-1"></i>BIOMETRIC SECURE</span>
+								</div>
+								<p class="text-12 text-gray-600 mb-3" style="line-height: 1.5;">
+									Complete your order in one second using Touch ID, Face ID, or your UK bank account linked with Apple Pay / Google Pay.
+								</p>
+								<button type="button" class="wallet-pay-btn-apple" id="btn-applepay-pay" onclick="window.submitPayment();">
+									<span>Pay</span> &nbsp; Pay &pound;<span class="dyn-pay-total">0.00</span> with Apple Pay
+								</button>
+							</div>
+
+							<!-- PANEL 3: PayPal -->
+							<div class="payment-detail-panel" id="panel-paypal">
+								<div class="form-card-title">
+									<span>PayPal Checkout &amp; Pay in 3</span>
+								</div>
+								<p class="text-12 text-gray-600 mb-3" style="line-height: 1.5;">
+									You will be safely routed to PayPal to log in and confirm. You can also split this purchase into 3 interest-free monthly installments.
+								</p>
+								<button type="button" class="wallet-pay-btn-paypal" id="btn-paypal-pay" onclick="window.submitPayment();">
+									<i>PayPal</i> &nbsp; Continue with PayPal UK (&pound;<span class="dyn-pay-total">0.00</span>)
+								</button>
+							</div>
+
+							<!-- PANEL 4: Klarna -->
+							<div class="payment-detail-panel" id="panel-klarna">
+								<div class="form-card-title">
+									<span>Klarna UK &ndash; Flexible Payments</span>
+								</div>
+								<div class="p-3 mb-3 border" style="background: #fff5f7;">
+									<div class="d-flex align-items-center justify-content-between text-12 fw-bold text-dark mb-2">
+										<span>3 Interest-free payments:</span>
+										<strong class="text-dark">&pound;<span id="klarna-slice-val">0.00</span> / month</strong>
+									</div>
+									<p class="text-11 text-gray-600 mb-0" style="line-height: 1.4;">
+										&bull; <strong>1st payment (&pound;<span class="klarna-slice-text">0.00</span>):</strong> Charged today upon order dispatch.<br>
+										&bull; <strong>2nd payment (&pound;<span class="klarna-slice-text">0.00</span>):</strong> Charged in 30 days automatically.<br>
+										&bull; <strong>3rd payment (&pound;<span class="klarna-slice-text">0.00</span>):</strong> Charged in 60 days. No fees, no interest.
+									</p>
+								</div>
+								<p class="text-11 text-gray-500 mb-0">18+, UK residents only. Subject to status. Terms apply.</p>
+							</div>
+
+							<!-- PANEL 5: Cash on Delivery -->
+							<div class="payment-detail-panel" id="panel-cod">
+								<div class="form-card-title">
+									<span>Cash on Cold-Chain Delivery (UK Postcodes)</span>
+								</div>
+								<p class="text-12 text-gray-600 mb-3" style="line-height: 1.5;">
+									Pay <strong>&pound;<span class="dyn-pay-total">0.00</span></strong> directly to our refrigerated transport courier upon arrival. Our drivers carry contactless card terminals as well as accept exact British sterling banknotes (£).
+								</p>
+								<div class="d-flex align-items-center gap-2 text-11 text-primary fw-bold">
+									<i class="klb-icon-shield-check"></i> Safe doorstep hand-off with temperature verification guarantee (&lt;4&deg;C).
+								</div>
+							</div>
+
+						</div>
+
+					</div>
+
+					<!-- RIGHT COLUMN: ~32% Order Summary -->
+					<aside class="payment-summary-col">
+						<div class="payment-summary-card">
+							<h3 class="summary-header-title">Order Summary</h3>
+
+							<!-- Delivery Details Preview in Order Summary Sidebar -->
+							<div class="payment-dest-box mb-3 p-2 border" style="background: #f8fafc; border-color: #e2e8f0 !important;">
+								<div class="d-flex justify-content-between align-items-center mb-1">
+									<span class="text-11 fw-bold text-uppercase text-muted" style="font-size: 10px; letter-spacing: 0.3px;"><i class="klb-icon-map-pin me-1 text-primary"></i> Delivery To</span>
+									<a href="{% url 'web:checkout' %}" class="text-11 text-primary fw-bold text-decoration-none" title="Change delivery address or contact number"><i class="klb-icon-edit me-1"></i>Edit</a>
+								</div>
+								<div class="text-12 fw-bold text-dark" id="payment-dest-name">Suraj Mahato</div>
+								<div class="text-11 text-gray-600 d-flex align-items-center gap-1 mt-0.5" id="payment-dest-phone-wrap">
+									<span id="payment-dest-phone">07946 091234</span>
+									<span id="payment-phone-badge" class="badge bg-success text-white" style="font-size: 9.5px; padding: 2px 5px; border-radius: 0 !important;">✓ UK Phone</span>
+								</div>
+								<div class="text-11 text-gray-500 text-truncate mt-1" id="payment-dest-address" title="">Flat 4B, 25 Greenwich High Road, London SE10 8NB</div>
+							</div>
+
+							<div class="summary-line-item">
+								<span id="payment-summary-subtotal-label">Subtotal (0 items and delivery included)</span>
+								<span class="summary-line-val" id="payment-summary-subtotal-val">&pound;0.00</span>
+							</div>
+
+							<div class="summary-total-container">
+								<span class="summary-total-text">Total Amount</span>
+								<span class="summary-total-amount" id="payment-summary-total-val">&pound;0.00</span>
+							</div>
+
+							<button type="button" class="btn-pay-confirm" id="btn-final-pay" onclick="window.submitPayment();">
+								Confirm &amp; Pay &pound;<span id="btn-final-pay-amt">0.00</span>
+							</button>
+
+							<!-- Order Flow Sidebar Back Navigation -->
+							<div class="sidebar-back-actions mt-3 d-flex flex-column gap-2">
+								<a href="{% url 'web:checkout' %}" class="btn-sidebar-back btn-sidebar-back-primary text-decoration-none" id="btn-sidebar-back-address" title="Return to edit delivery address and package details">
+									<i class="klb-icon-arrow-left"></i> Back to Delivery Address
+								</a>
+								<a href="{% url 'web:cart' %}" class="btn-sidebar-back text-decoration-none" id="btn-sidebar-back-cart" title="Return to Shopping Cart to change quantities">
+									<i class="klb-icon-arrow-left"></i> Back to Shopping Cart
+								</a>
+							</div>
+
+							<div class="security-trust-box">
+								<div class="security-trust-item">
+									<i class="klb-icon-shield-check"></i>
+									<span>Bank-grade 256-bit SSL encryption</span>
+								</div>
+								<div class="security-trust-item">
+									<i class="klb-icon-lock"></i>
+									<span>PCI-DSS Level 1 certified UK compliance</span>
+								</div>
+								<div class="security-trust-item">
+									<i class="klb-icon-rotate-cw"></i>
+									<span>Track your order and request support online</span>
+								</div>
+							</div>
+						</div>
+					</aside>
+
+				</div>
+			</div>
+		</main>
+
+		<!-- Floating Messages Pill -->
+		<a href="{% url 'web:contact' %}" class="floating-message-btn" title="Messages">
+			<i class="klb-icon-message-circle"></i>
+			<span>Messages</span>
+		</a>
+
+		<!-- Footer -->
+		{% include 'web/footer.html' %}
+
+		<!-- Success Receipt Modal -->
+		<div class="custom-modal-backdrop" id="payment-success-modal">
+			<div class="custom-modal-card text-center p-4">
+				<div class="mb-3">
+					<div style="width: 58px; height: 58px; background: #ecfdf5; border: 1.5px solid #a7f3d0; display: inline-flex; align-items: center; justify-content: center;">
+						<i class="klb-icon-check text-success" style="font-size: 30px;"></i>
+					</div>
+				</div>
+				<h3 class="fw-bold text-18 text-dark mb-1">Payment Successful!</h3>
+				<p class="text-12 text-gray-500 mb-3">Your payment of <strong>&pound;<span id="payment-success-amount">0.00</span></strong> has been securely authorized. Your cold-chain grocery order is now confirmed for dispatch.</p>
+
+				<div class="bg-light p-3 mb-3 text-12 border text-start">
+					<div class="d-flex justify-content-between mb-1">
+						<span class="text-gray-500">Order ID:</span>
+						<strong class="text-dark" id="payment-success-order-id">#TF-984210</strong>
+					</div>
+					<div class="d-flex justify-content-between mb-1">
+						<span class="text-gray-500">Payment Reference:</span>
+						<span class="text-dark">UK-STRIPE-AUTH-9201</span>
+					</div>
+					<div class="d-flex justify-content-between mb-1">
+						<span class="text-gray-500">Delivery Guaranteed:</span>
+						<strong class="text-success">Tomorrow by 1:00 PM</strong>
+					</div>
+					<div class="d-flex justify-content-between">
+						<span class="text-gray-500">Delivery Address:</span>
+						<span class="text-dark text-end" id="payment-success-address">Greenwich, London SE10 0ER</span>
+					</div>
+				</div>
+
+				<div class="d-flex gap-2">
+					<a href="{% url 'web:track-order' %}" class="btn btn-outline-secondary w-50 text-12 fw-bold py-2">Track Order</a>
+					<a href="{% url 'web:home' %}" class="btn-pay-confirm w-50 text-12" style="text-decoration: none;">Back to Home</a>
+				</div>
+			</div>
+		</div>
+
+	</div>
+
+	<!-- Scripts -->
+	<script src="{% static 'web/' %}js/jquery.min.js"></script>
+	<script src="{% static 'web/' %}js/bootstrap.bundle.min.js"></script>
+
+	<!-- Interactive Payment Method Switching Script -->
+	<script>
+		document.addEventListener('DOMContentLoaded', function() {
+			const STORAGE_CART = 'teraifood_cart';
+			const STORAGE_ADDRESS = 'teraifood_uk_address';
+
+			const DEFAULT_ADDRESS = {
+				name: 'Suraj Mahato',
+				phone: '07946 091234',
+				tag: 'OFFICE',
+				address: 'Flat 4B, 25 Greenwich High Road, Greenwich, London SE10 8NB, United Kingdom',
+				note: 'Leave with reception or concierge if unattended'
+			};
+
+			function checkUKPhone(phoneStr) {
+				if (!phoneStr) return { valid: false, error: 'Contact phone number is required.' };
+				let clean = String(phoneStr).trim().replace(/[\s().-]/g, '');
+				if (clean.startsWith('+440')) clean = '+44' + clean.slice(4);
+				else if (clean.startsWith('00440')) clean = '0044' + clean.slice(5);
+
+				if (!clean.startsWith('0') && !clean.startsWith('+44') && !clean.startsWith('0044')) {
+					return { valid: false, error: 'Must start with a UK prefix (0, +44, or 0044).' };
+				}
+				const ukRegex = /^(?:\+44|0044|0)\d{9,10}$/;
+				if (!ukRegex.test(clean)) {
+					if (clean.length < 10) return { valid: false, error: 'Number too short for UK (10–11 digits required).' };
+					if (clean.length > 14) return { valid: false, error: 'Number too long for UK contact number.' };
+					return { valid: false, error: 'Enter a valid UK contact number (e.g. 07946 091234 or +44 7946 091234).' };
+				}
+				return { valid: true, clean: clean };
+			}
+
+			function checkUKPostcode(postcodeStr) {
+				if (!postcodeStr) return { valid: false, error: 'UK postcode is required for delivery.' };
+				const raw = String(postcodeStr).trim().toUpperCase();
+				const clean = raw.replace(/\s+/g, '');
+				if (clean.length < 5) return { valid: false, error: 'Postcode too short (e.g. SW1A 1AA).' };
+				if (clean.length > 7) return { valid: false, error: 'Postcode too long for a UK address.' };
+				if (clean.startsWith('JE') || clean.startsWith('GY') || clean.startsWith('IM')) {
+					return { valid: false, error: 'Delivery coverage is the UK mainland (Channel Islands & Isle of Man excluded).' };
+				}
+				const ukRegex = /^(?:GIR0AA|[A-Z]{1,2}\d[A-Z\d]?\d[A-Z]{2})$/;
+				if (!ukRegex.test(clean)) {
+					return { valid: false, error: 'Enter a valid UK postcode (e.g. SW1A 1AA, W1A 0AX, SE10 8NB).' };
+				}
+				const formatted = clean.slice(0, clean.length - 3) + ' ' + clean.slice(clean.length - 3);
+				return { valid: true, clean: clean, formatted: formatted };
+			}
+
+			function getCart() {
+				try {
+					const data = localStorage.getItem(STORAGE_CART);
+					return data ? JSON.parse(data) : [];
+				} catch (e) {
+					return [];
+				}
+			}
+
+			function getAddress() {
+				try {
+					const data = localStorage.getItem(STORAGE_ADDRESS);
+					if (data) {
+						const parsed = JSON.parse(data);
+						if (parsed.phone === '9805996874' || !checkUKPhone(parsed.phone).valid) {
+							parsed.phone = DEFAULT_ADDRESS.phone;
+							parsed.address = DEFAULT_ADDRESS.address;
+							try { localStorage.setItem(STORAGE_ADDRESS, JSON.stringify(parsed)); } catch (e) {}
+						}
+						return parsed;
+					}
+				} catch (e) {}
+				return DEFAULT_ADDRESS;
+			}
+
+			function renderDeliverySummary() {
+				const addr = getAddress();
+				const nameEl = document.getElementById('payment-dest-name');
+				const phoneEl = document.getElementById('payment-dest-phone');
+				const addrEl = document.getElementById('payment-dest-address');
+				const phoneBadge = document.getElementById('payment-phone-badge');
+
+				if (nameEl) nameEl.textContent = addr.name || DEFAULT_ADDRESS.name;
+				if (phoneEl) phoneEl.textContent = addr.phone || DEFAULT_ADDRESS.phone;
+				if (addrEl) {
+					addrEl.textContent = addr.address || DEFAULT_ADDRESS.address;
+					addrEl.title = addr.address || DEFAULT_ADDRESS.address;
+				}
+
+				const chk = checkUKPhone(addr.phone);
+				if (phoneBadge) {
+					if (chk.valid) {
+						phoneBadge.className = 'badge bg-success text-white';
+						phoneBadge.textContent = '✓ UK Phone Verified';
+					} else {
+						phoneBadge.className = 'badge bg-danger text-white';
+						phoneBadge.textContent = '⚠️ Invalid UK Phone';
+					}
+				}
+			}
+
+			// Read session summary or calculate fresh from cart
+			let checkoutSummary = null;
+			try {
+				const raw = sessionStorage.getItem('teraifood_checkout_summary');
+				if (raw) checkoutSummary = JSON.parse(raw);
+			} catch (e) {}
+
+			const cart = getCart();
+			let subtotal = 0;
+			let deliveryFee = 3.99;
+			let discount = 0;
+			let totalCount = 0;
+			let grandTotal = 0;
+
+			if (checkoutSummary && typeof checkoutSummary.grandTotal === 'number') {
+				subtotal = checkoutSummary.subtotal;
+				deliveryFee = checkoutSummary.deliveryFee;
+				discount = checkoutSummary.discount;
+				grandTotal = checkoutSummary.grandTotal;
+				totalCount = checkoutSummary.totalCount;
+			} else {
+				subtotal = cart.reduce((sum, item) => sum + ((Number(item.price) || 0) * (Number(item.quantity) || 1)), 0);
+				totalCount = cart.reduce((sum, item) => sum + (Number(item.quantity) || 1), 0);
+				deliveryFee = (subtotal >= 40.0 || subtotal === 0) ? 0.0 : 3.99;
+				grandTotal = Math.max(0, subtotal + deliveryFee - discount);
+			}
+
+			// Populate UI Amounts
+			const subtotalLabel = document.getElementById('payment-summary-subtotal-label');
+			const subtotalVal = document.getElementById('payment-summary-subtotal-val');
+			const totalVal = document.getElementById('payment-summary-total-val');
+			const btnFinalPayAmt = document.getElementById('btn-final-pay-amt');
+			const klarnaSliceVal = document.getElementById('klarna-slice-val');
+
+			if (subtotalLabel) {
+				subtotalLabel.textContent = `Subtotal (${totalCount} item${totalCount === 1 ? '' : 's'} and delivery included)`;
+			}
+			if (subtotalVal) subtotalVal.textContent = '£' + grandTotal.toFixed(2);
+			if (totalVal) totalVal.textContent = '£' + grandTotal.toFixed(2);
+			if (btnFinalPayAmt) btnFinalPayAmt.textContent = grandTotal.toFixed(2);
+
+			document.querySelectorAll('.dyn-pay-total').forEach(el => {
+				el.textContent = grandTotal.toFixed(2);
+			});
+
+			const slice = (grandTotal / 3).toFixed(2);
+			if (klarnaSliceVal) klarnaSliceVal.textContent = slice;
+			document.querySelectorAll('.klarna-slice-text').forEach(el => {
+				el.textContent = slice;
+			});
+
+			// Tab Switching
+			const tiles = document.querySelectorAll('.payment-tile-card');
+			const panels = document.querySelectorAll('.payment-detail-panel');
+
+			tiles.forEach(tile => {
+				tile.addEventListener('click', function() {
+					tiles.forEach(t => t.classList.remove('is-active'));
+					this.classList.add('is-active');
+
+					const method = this.getAttribute('data-method');
+					panels.forEach(p => p.classList.remove('is-visible'));
+
+					const targetPanel = document.getElementById('panel-' + method);
+					if (targetPanel) {
+						targetPanel.classList.add('is-visible');
+					}
+				});
+			});
+
+			// Submit Payment Function
+			window.submitPayment = function() {
+				const addr = getAddress();
+				const phoneChk = checkUKPhone(addr.phone);
+				if (!phoneChk.valid) {
+					alert('Please enter a valid UK contact number before completing payment. Returning to address step...');
+					window.location.href = "{% url 'web:checkout' %}";
+					return;
+				}
+				const rawPostcode = addr.postcode || (addr.address ? addr.address.match(/[A-Z]{1,2}[0-9][A-Z0-9]?\s*[0-9][A-Z]{2}/i)?.[0] : '');
+				const pcChk = checkUKPostcode(rawPostcode);
+				if (!pcChk.valid) {
+					alert('Please enter a valid UK postcode before completing payment. Returning to address step...');
+					window.location.href = "{% url 'web:checkout' %}";
+					return;
+				}
+
+				const orderId = '#TF-' + Math.floor(100000 + Math.random() * 900000);
+
+				const modalOrderId = document.getElementById('payment-success-order-id');
+				const modalAmount = document.getElementById('payment-success-amount');
+				const modalAddress = document.getElementById('payment-success-address');
+				const successModal = document.getElementById('payment-success-modal');
+
+				if (modalOrderId) modalOrderId.textContent = orderId;
+				if (modalAmount) modalAmount.textContent = grandTotal.toFixed(2);
+				if (modalAddress) modalAddress.textContent = (addr.address || 'London, United Kingdom') + ' (Tel: ' + addr.phone + ')';
+
+				// Clear cart
+				localStorage.removeItem(STORAGE_CART);
+				sessionStorage.removeItem('teraifood_checkout_summary');
+
+				// Update header badges
+				document.querySelectorAll('.cart-count, .mini-cart-count, .count, .cart-button .badge').forEach(el => {
+					el.textContent = '0';
+				});
+				document.querySelectorAll('.cart-total, .cart-subtotal, .mini-cart-total, .cart-price').forEach(el => {
+					el.textContent = '£0.00';
+				});
+
+				if (successModal) {
+					successModal.style.display = 'flex';
+				}
+			};
+
+			// Initialize delivery summary
+			renderDeliverySummary();
+		});
+	</script>
+	<script src="{% static 'web/' %}js/terai-interactive.js?v=drawer-close-only-v1"></script>
+
+	{% include 'web/includes/mobile-navbar.html' %}
+
+
+
+</body>
+</html>
+

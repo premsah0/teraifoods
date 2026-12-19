@@ -1,0 +1,54 @@
+{% load static %}
+<script src="{% static 'web/js/gsap.min.js' %}" defer></script>
+<script src="{% static 'web/js/storefront-categories.js' %}?v=scrollable-categories-v7" defer></script>
+<script src="{% static 'web/js/catalog-storefront.js' %}?v={{ catalog_revision|default:1 }}-header-search-v5" defer></script>
+<script src="{% static 'web/js/delivery-quote.js' %}?v=vouchers-v4" defer></script>
+<script src="{% static 'web/js/stripe-payment.js' %}?v=elements-v2" defer></script>
+<script src="{% static 'web/js/orders.js' %}?v=elements-v1" defer></script>
+{{ catalog_revision|default:1|json_script:'catalog-revision' }}
+{% if catalog_for_you_page %}{{ catalog_for_you_page|json_script:'catalog-for-you-page' }}{% endif %}
+{{ request.user.is_authenticated|json_script:'customer-authenticated' }}
+{{ request.user.pk|default:''|json_script:'checkout-customer-id' }}
+{{ request.user.email|default:''|json_script:'checkout-customer-email' }}
+{{ order_demo_payments|json_script:'order-demo-payments' }}
+<template id="storefront-category-menu"><nav class="site-categories collapse">{% include 'catalog/storefront/menu.html' with menu_class='menu' %}</nav></template>
+<template id="storefront-category-options">{% for category in storefront_categories %}<option value="{{ category.slug }}">{{ category.name }}</option>{% endfor %}</template>
+{% if include_drawer %}
+<div id="categories-drawer" class="site-drawer site-categories-drawer get-header-height get-mobile-nav-height">
+  <div class="site-drawer-inner site-scroll">
+    <div class="site-drawer-row site-drawer-header d-flex align-items-center justify-content-between">
+      <div class="site-brand">
+        <a href="{% url 'web:home' %}" title="Terai Food – Fresh Grocery &amp; Organic Food Store">
+          <img src="{% static 'web/' %}images/terai_food_logo.png" alt="Terai Food – Fresh Grocery &amp; Organic Food Store" width="200" height="84">
+        </a>
+      </div>
+      <div class="site-button close-button">
+        <a href="#" aria-label="Close Categories"><i class="klb-icon-x"></i></a>
+      </div>
+    </div>
+    <nav class="site-categories">{% include 'catalog/storefront/menu.html' %}</nav>
+  </div>
+  <div class="site-drawer-overlay position-absolute strech"></div>
+</div>
+<div id="search-drawer" class="site-drawer site-search-drawer get-header-height get-mobile-nav-height">
+  <div class="site-drawer-inner site-scroll">
+    <div class="site-drawer-row">
+      <div class="header-search search-overlay flex-fill">
+        <form action="{% url 'web:shop' %}" class="search-form" role="search" method="get">
+          <input class="form-control search-input filled" type="search" name="s" value="" placeholder="Search for products, categories or brands..." autocomplete="off">
+          <button type="submit" class="unset"><i class="klb-icon-search"></i></button>
+          <input type="hidden" name="post_type" value="product">
+        </form>
+        <div class="header-search-result"></div>
+      </div>
+      <span class="d-block text-12 text-center text-gray-400 mt-6">Type the product you want to search for and press enter.</span>
+    </div>
+  </div>
+  <div class="site-drawer-overlay position-absolute strech"></div>
+</div>
+{% include 'web/includes/menu-drawer.html' %}
+{% endif %}
+<a href="#top" class="scrollToTop" id="scrollToTop" aria-label="Scroll to top" role="button">
+  <i class="klb-icon-chevron-up" aria-hidden="true"></i>
+</a>
+

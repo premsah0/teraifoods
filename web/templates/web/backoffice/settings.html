@@ -1,0 +1,107 @@
+{% extends 'web/backoffice/app_base.html' %}{% load static %}
+{% block title %}Site Settings{% endblock %}
+{% block breadcrumb %}Site Settings{% endblock %}
+
+{% block main_content %}
+<div class="categories-page">
+  <!-- Heading Toolbar -->
+  <div class="category-heading">
+    <div>
+      <h1>Site &amp; Store Configuration</h1>
+      <p>Configure store branding, customer support contact info, free shipping thresholds, and tax policies.</p>
+    </div>
+    <div style="display: flex; gap: 8px;">
+      <button type="button" class="btn-action btn-primary" onclick="document.getElementById('site-settings-form').submit();">
+        <i class="fa fa-save"></i> Save Settings
+      </button>
+    </div>
+  </div>
+
+  {% if saved %}
+    <div class="alert alert-success" style="padding: 8px 12px; margin-bottom: 12px; background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; font-size: 12px;">
+      <i class="fa fa-check-circle"></i> Store settings saved successfully.
+    </div>
+  {% endif %}
+
+  <!-- Settings Form -->
+  <form method="post" id="site-settings-form" action="{% url 'backoffice:site-settings' %}">
+    {% csrf_token %}
+
+    <div class="product-form-box">
+      <!-- Section 1: Store Identity & Contact -->
+      <div class="form-section-divider" style="margin-top: 0; padding-top: 0;">
+        <i class="fa fa-building"></i> Store Identity &amp; Contact Details
+      </div>
+
+      <div class="grid-4-cols">
+        <div class="form-col col-2">
+          <label class="form-label" for="store_name">Store Brand Name <span class="req">*</span></label>
+          <input type="text" id="store_name" name="store_name" class="form-control" value="{{ settings.store_name }}" required>
+          <span class="field-hint">Displayed in page headers, transactional emails, and receipts.</span>
+        </div>
+
+        <div class="form-col col-2">
+          <label class="form-label" for="support_email">Customer Support Email <span class="req">*</span></label>
+          <input type="email" id="support_email" name="support_email" class="form-control" value="{{ settings.support_email }}" required>
+          <span class="field-hint">Receives customer enquiries and order update notifications.</span>
+        </div>
+
+        <div class="form-col col-2">
+          <label class="form-label" for="phone">Customer Helpline / WhatsApp</label>
+          <input type="text" id="phone" name="phone" class="form-control" value="{{ settings.phone }}">
+          <span class="field-hint">Primary telephone hotline for delivery updates.</span>
+        </div>
+
+        <div class="form-col col-2">
+          <label class="form-label" for="currency">Primary Currency</label>
+          <input type="text" id="currency" name="currency" class="form-control" value="{{ settings.currency }}" readonly style="background: #f8fafc;">
+          <span class="field-hint">UK catalog prices clear in GBP (£).</span>
+        </div>
+
+        <div class="form-col col-4">
+          <label class="form-label" for="address">Registered Depot &amp; Warehouse Address <span class="req">*</span></label>
+          <input type="text" id="address" name="address" class="form-control" value="{{ settings.address }}" required>
+          <span class="field-hint">Appears on invoices, packaging slips, and return documentation.</span>
+        </div>
+      </div>
+
+      <!-- Section 2: Fulfillment & Commercial Rules -->
+      <div class="form-section-divider">
+        <i class="fa fa-truck"></i> Fulfillment, Minimums &amp; Tax Policy
+      </div>
+
+      <div class="grid-4-cols">
+        <div class="form-col col-2">
+          <label class="form-label" for="free_delivery_threshold">Free Delivery Minimum (£)</label>
+          <input type="number" step="0.01" id="free_delivery_threshold" name="free_delivery_threshold" class="form-control" value="{{ settings.free_delivery_threshold }}">
+          <span class="field-hint">Orders exceeding this qualify for free standard UK shipping.</span>
+        </div>
+
+        <div class="form-col col-2">
+          <label class="form-label" for="standard_delivery_fee">Standard Delivery Fee (£)</label>
+          <input type="number" step="0.01" id="standard_delivery_fee" name="standard_delivery_fee" class="form-control" value="{{ settings.standard_delivery_fee }}">
+          <span class="field-hint">Default shipping fee when order is under the free threshold.</span>
+        </div>
+
+        <div class="form-col col-2">
+          <label class="form-label" for="wholesale_minimum_order">Wholesale Minimum Order Value (£)</label>
+          <input type="number" step="0.01" id="wholesale_minimum_order" name="wholesale_minimum_order" class="form-control" value="{{ settings.wholesale_minimum_order }}">
+          <span class="field-hint">Minimum checkout basket value for wholesale tier accounts.</span>
+        </div>
+
+        <div class="form-col col-2">
+          <label class="form-label" for="vat_rate">Grocery Tax Classification</label>
+          <input type="text" id="vat_rate" name="vat_rate" class="form-control" value="{{ settings.vat_rate }}" readonly style="background: #f8fafc;">
+          <span class="field-hint">Staple food items (rice, lentils, spices) are zero-rated under HMRC rules.</span>
+        </div>
+      </div>
+
+      <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid #e2e8f0; display: flex; justify-content: flex-end; gap: 8px;">
+        <button type="submit" class="btn-action btn-primary">
+          <i class="fa fa-save"></i> Save Settings
+        </button>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}

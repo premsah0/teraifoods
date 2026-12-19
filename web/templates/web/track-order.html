@@ -1,0 +1,954 @@
+{% load static catalog_tags %}
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta name="customer-authenticated" content="{% if user.is_authenticated %}true{% else %}false{% endif %}">
+	<meta charset="UTF-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+	<title>Track Your Grocery Order – Real-Time UK Delivery Status | Terai Food</title>
+	<meta name="description" content="Track your Terai Food grocery delivery in real time across the UK. Enter your tracking ID to view live courier dispatch, transit, and delivery updates.">
+	<meta name="keywords" content="track grocery order UK, Terai Food tracking, order status, food delivery tracking UK, live courier dispatch">
+	<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+	<link rel="canonical" href="https://teraifoods.co.uk/track-order/">
+
+	<!-- Geo & Regional Meta Tags -->
+	<meta name="geo.region" content="GB">
+	<meta name="geo.placename" content="United Kingdom">
+
+	<!-- Open Graph -->
+	<meta property="og:type" content="website">
+	<meta property="og:url" content="https://teraifoods.co.uk/track-order/">
+	<meta property="og:title" content="Track Your Grocery Order – Live UK Status | Terai Food">
+	<meta property="og:description" content="Track your Terai Food grocery delivery in real time across the UK. View courier dispatch and transit updates.">
+	<meta property="og:image" content="https://teraifoods.co.uk/static/web/images/terai_food_logo.png">
+	<meta property="og:site_name" content="Terai Food UK">
+	<meta property="og:locale" content="en_GB">
+
+	<!-- Twitter Card -->
+	<meta name="twitter:card" content="summary_large_image">
+	<meta name="twitter:title" content="Track Your Grocery Order – Terai Food UK">
+	<meta name="twitter:description" content="Live UK grocery delivery status and tracking from Terai Food UK.">
+	<meta name="twitter:image" content="https://teraifoods.co.uk/static/web/images/terai_food_logo.png">
+
+	<script type="application/ld+json">
+	{
+	  "@context": "https://schema.org",
+	  "@type": "BreadcrumbList",
+	  "itemListElement": [
+	    { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://teraifoods.co.uk/" },
+	    { "@type": "ListItem", "position": 2, "name": "Track Order", "item": "https://teraifoods.co.uk/track-order/" }
+	  ]
+	}
+	</script>
+
+	<link rel="icon" href="{% static 'web/images/favicon-32x32.png' %}" sizes="32x32" type="image/png">
+	<link rel="icon" href="{% static 'web/images/teraifood-icon.svg' %}" type="image/svg+xml">
+	<link rel="apple-touch-icon" href="{% static 'web/images/apple-touch-icon.png' %}">
+
+	<!-- Preconnect Google Fonts with secure HTTPS -->
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet">
+
+	<link rel="stylesheet" id="bootstrap-css" href="{% static 'web/' %}css/bootstrap.min.css" media="all">
+	<link rel="stylesheet" id="grogin-klbtheme-icons-css" href="{% static 'web/' %}css/klbtheme-icons.css" media="all">
+	<link rel="stylesheet" id="grogin-klbtheme-social-css" href="{% static 'web/' %}css/klbtheme-social.css" media="all">
+	<link rel="stylesheet" id="typography-css" href="{% static 'web/' %}css/typography-min.css" media="all">
+	<link rel="stylesheet" id="grogin-spaces-css" href="{% static 'web/' %}css/spaces-min.css" media="all">
+	<link rel="stylesheet" id="colors-min-css" href="{% static 'web/' %}css/colors-min.css" media="all">
+	<link rel="stylesheet" id="grogin-base-css" href="{% static 'web/' %}css/base.css" media="all">
+	<link rel="stylesheet" id="grogin-style-css" href="{% static 'web/' %}css/style.css" media="all">
+	<link rel="stylesheet" id="terai-interactive-css" href="{% static 'web/' %}css/terai-interactive.css?v=overlay-lifecycle-v6" media="all">
+
+	<style>
+		/* Global Zero Radius & Congested Sharp Modern Styling */
+		body.terai-track-order-page,
+		.terai-track-order-page *,
+		.terai-track-order-page *::before,
+		.terai-track-order-page *::after {
+			border-radius: 0 !important;
+		}
+		body.terai-track-order-page {
+			font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+			background-color: #f8fafc;
+			color: #0f172a;
+		}
+
+		/* Clean Breadcrumbs (In-content) */
+		.track-breadcrumbs {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			font-size: 12px;
+			margin-bottom: 14px;
+		}
+		.track-breadcrumbs a {
+			color: #64748b;
+			text-decoration: none;
+			font-weight: 500;
+			transition: color 0.15s ease;
+		}
+		.track-breadcrumbs a:hover {
+			color: #634c9f;
+		}
+		.track-breadcrumbs .breadcrumb-separator {
+			color: #94a3b8;
+			font-size: 10px;
+			display: inline-flex;
+			align-items: center;
+		}
+		.track-breadcrumbs .breadcrumb-current {
+			color: #0f172a;
+			font-weight: 600;
+		}
+
+		/* Top Navigation Bulk Order CTA */
+		.nav-bulk-order-cta {
+			background: #f5f3ff;
+			color: #634c9f !important;
+			border: 1px solid #ede9fe;
+			padding: 7px 14px !important;
+			font-weight: 700 !important;
+			transition: all 0.2s ease;
+		}
+		.nav-bulk-order-cta:hover {
+			background: #634c9f !important;
+			color: #ffffff !important;
+		}
+
+		/* ========================================================
+		   TRACK ORDER PAGE: Inherited Shop Page Layout, Size, Width & Scroll Effect
+		   Sticky Header-Nav & 280px Flush Left Sidebar (0 space, 0 radius)
+		   ======================================================== */
+		.terai-track-order-page .header-nav {
+			position: sticky !important;
+			top: 0 !important;
+			z-index: 1000 !important;
+			background: #ffffff !important;
+			border-bottom: 1px solid #e2e8f0 !important;
+		}
+		.terai-track-order-page .categories-menu {
+			position: relative;
+			width: 280px !important;
+			flex: 0 0 280px !important;
+			margin: 0 !important;
+			padding: 0 !important;
+		}
+		.terai-track-order-page .categories-menu .categories-toggle {
+			width: 280px !important;
+			height: 48px;
+			justify-content: flex-start;
+			padding: 0 20px;
+			background: #ffffff;
+			border: none !important;
+			border-right: 1px solid #e2e8f0 !important;
+			border-bottom: 1px solid #e2e8f0 !important;
+			border-left: none !important;
+			border-top: none !important;
+			border-radius: 0 !important;
+			font-size: 14px;
+			font-weight: 700;
+			color: #0f172a;
+			text-decoration: none;
+			display: flex;
+			align-items: center;
+			box-sizing: border-box;
+		}
+		.terai-track-order-page .categories-menu .categories-toggle i {
+			font-size: 16px;
+			color: #634c9f;
+		}
+
+		/* Desktop Layout (>= 1200px): Flush left (0 space), sticky on scroll, 0 radius */
+		@media (min-width: 1200px) {
+			.terai-track-order-page .track-main-layout {
+				padding: 0 0 0 0 !important;
+				margin: 0 !important;
+			}
+			.terai-track-order-page .track-main-container {
+				padding-left: 0 !important;
+				max-width: 100% !important;
+				width: 100% !important;
+			}
+			.terai-track-order-page .track-main-row {
+				margin: 0 !important;
+				display: flex !important;
+				align-items: flex-start !important; /* Required for sticky child */
+			}
+			.terai-track-order-page .track-sidebar-col {
+				width: 280px !important;
+				flex: 0 0 280px !important;
+				position: sticky !important;
+				top: 48px !important; /* Flush right beneath sticky sub-nav */
+				height: auto !important;
+				min-height: calc(100vh - 48px) !important;
+				background: #ffffff !important;
+				border-right: 1px solid #e2e8f0 !important;
+				border-left: none !important;
+				border-top: none !important;
+				border-bottom: none !important;
+				border-radius: 0 !important;
+				padding: 0 !important;
+				margin: 0 !important;
+				z-index: 100 !important;
+				align-self: flex-start !important;
+				display: flex !important;
+				flex-direction: column !important;
+				gap: 0 !important;
+				overflow-y: auto !important;
+				max-height: calc(100vh - 48px) !important;
+				scrollbar-width: thin;
+			}
+			.terai-track-order-page .track-content-col {
+				flex: 1 !important;
+				min-width: 0 !important;
+				padding: 20px 32px 50px !important; /* Exact match to shop & blog pages */
+			}
+		}
+
+		/* Mobile & Tablet (< 1200px): Borderless, Full-Width, Horizontally Scrollable Filters */
+		@media (max-width: 1199.98px) {
+			.terai-track-order-page .track-sidebar-col {
+				display: none !important; /* Hide track shipments sidebar on mobile */
+			}
+			.terai-track-order-page .track-main-container {
+				padding: 0 !important;
+				margin: 0 !important;
+				width: 100% !important;
+				max-width: 100% !important;
+			}
+			.terai-track-order-page .track-main-row {
+				margin: 0 !important;
+				width: 100% !important;
+				display: block !important;
+			}
+			.terai-track-order-page .track-content-col {
+				padding: 0 !important;
+				width: 100% !important;
+				max-width: 100% !important;
+			}
+			.terai-track-order-page .categories-menu {
+				width: auto !important;
+			}
+
+			/* Edge-to-edge breadcrumbs */
+			.track-breadcrumbs {
+				padding: 10px 14px !important;
+				margin: 0 !important;
+				background: #f8fafc !important;
+				border-bottom: 1px solid #e2e8f0 !important;
+				font-size: 11.5px !important;
+			}
+
+			/* Horizontally Scrollable Order Status Filter Bar */
+			.order-filter-bar-compact {
+				display: flex !important;
+				flex-direction: column !important;
+				align-items: stretch !important;
+				border-left: none !important;
+				border-right: none !important;
+				border-top: none !important;
+				border-bottom: 1px solid #e2e8f0 !important;
+				border-radius: 0 !important;
+				background: #ffffff !important;
+				margin: 0 !important;
+				padding: 0 !important;
+				width: 100% !important;
+				box-sizing: border-box !important;
+			}
+			.order-tabs-group {
+				display: flex !important;
+				flex-wrap: nowrap !important;
+				overflow-x: auto !important;
+				-webkit-overflow-scrolling: touch !important;
+				scrollbar-width: none !important;
+				padding: 0 10px !important;
+				gap: 4px !important;
+				width: 100% !important;
+				box-sizing: border-box !important;
+				border-bottom: 1px solid #f1f5f9 !important;
+			}
+			.order-tabs-group::-webkit-scrollbar {
+				display: none !important;
+			}
+			.order-tab-btn {
+				flex: 0 0 auto !important;
+				white-space: nowrap !important;
+				height: 42px !important;
+				padding: 0 12px !important;
+				font-size: 12.5px !important;
+			}
+			.order-search-compact {
+				width: calc(100% - 20px) !important;
+				margin: 8px 10px !important;
+				height: 36px !important;
+				background: #f8fafc !important;
+				border: 1px solid #cbd5e1 !important;
+				border-radius: 6px !important;
+				box-sizing: border-box !important;
+			}
+			.order-search-compact input {
+				font-size: 16px !important;
+				height: 34px !important;
+				line-height: 34px !important;
+			}
+
+			/* Borderless Order Cards on Mobile */
+			.order-group-card {
+				border-left: none !important;
+				border-right: none !important;
+				border-top: 1px solid #e2e8f0 !important;
+				border-bottom: 8px solid #f1f5f9 !important;
+				border-radius: 0 !important;
+				margin-left: 0 !important;
+				margin-right: 0 !important;
+				margin-bottom: 0 !important;
+				box-shadow: none !important;
+				width: 100% !important;
+			}
+			.order-group-header {
+				padding: 10px 14px !important;
+			}
+			.order-item-row {
+				padding: 12px 14px !important;
+			}
+			.order-tracking-stepper {
+				padding: 12px 14px !important;
+			}
+			.order-group-footer {
+				padding: 10px 14px !important;
+			}
+			#real-orders {
+				padding: 0 !important;
+				margin: 0 !important;
+			}
+			#real-orders > p {
+				padding: 24px 16px !important;
+				margin: 0 !important;
+			}
+			#order-browser-notifications {
+				margin: 16px 14px 30px !important;
+				width: calc(100% - 28px) !important;
+				display: block !important;
+				text-align: center !important;
+			}
+		}
+
+		@media (max-width: 575.98px) {
+			.step-node {
+				width: auto !important;
+				flex: 1 !important;
+			}
+			.step-label {
+				font-size: 10px !important;
+			}
+			.step-dot {
+				width: 26px !important;
+				height: 26px !important;
+				font-size: 10px !important;
+			}
+			.order-item-price {
+				min-width: auto !important;
+				text-align: left !important;
+			}
+			.order-item-qty {
+				margin-left: auto !important;
+			}
+		}
+
+		/* Sidebar Widgets: Seamless continuous column matching shop & blog pages */
+		.track-sidebar-widget {
+			background: #ffffff;
+			border-bottom: 1px solid #e2e8f0;
+			padding: 14px 16px;
+			box-sizing: border-box;
+		}
+		.track-sidebar-widget:last-child {
+			border-bottom: none;
+		}
+		.sidebar-widget-header {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			border-bottom: 2px solid #0f172a;
+			padding-bottom: 6px;
+			margin-bottom: 12px;
+		}
+		.sidebar-widget-title {
+			font-size: 12px;
+			font-weight: 800;
+			color: #0f172a;
+			text-transform: uppercase;
+			letter-spacing: 0.5px;
+			margin: 0;
+		}
+		.sidebar-widget-title i {
+			color: #634c9f;
+			margin-right: 4px;
+		}
+
+		/* Sidebar Topics & Status Links */
+		.sidebar-cat-list {
+			list-style: none;
+			padding: 0;
+			margin: 0;
+		}
+		.sidebar-cat-item + .sidebar-cat-item {
+			border-top: 1px solid #f1f5f9;
+		}
+		.sidebar-cat-link {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			padding: 6px 6px;
+			font-size: 11.5px;
+			font-weight: 600;
+			color: #0f172a;
+			text-decoration: none;
+			transition: all 0.15s ease;
+		}
+		.sidebar-cat-link:hover,
+		.sidebar-cat-link.active {
+			background: #f8fafc;
+			color: #634c9f;
+			padding-left: 10px;
+		}
+		.sidebar-cat-link .cat-count {
+			font-size: 10px;
+			font-weight: 700;
+			color: #64748b;
+			background: #f1f5f9;
+			padding: 1px 5px;
+			border: 1px solid #e2e8f0;
+		}
+		.sidebar-cat-link.active .cat-count {
+			background: #634c9f;
+			color: #ffffff;
+			border-color: #634c9f;
+		}
+
+		/* User Profile Details in Sidebar */
+		.user-avatar-circle {
+			width: 38px;
+			height: 38px;
+			background: #ede9fe;
+			color: #634c9f;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			font-size: 13px;
+			font-weight: 800;
+			border: 1px solid #ddd6fe;
+			flex-shrink: 0;
+		}
+		.user-verified-badge {
+			display: inline-flex;
+			align-items: center;
+			gap: 4px;
+			font-size: 11px;
+			color: #059669;
+			font-weight: 600;
+			margin-top: 2px;
+		}
+
+		/* Main Panel: Single-Row Compact Filter Bar (Congested, Refined) */
+		.order-filter-bar-compact {
+			background: #ffffff;
+			border: 1px solid #cbd5e1;
+			padding: 0 10px 0 0;
+			margin-bottom: 12px;
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			flex-wrap: wrap;
+			min-height: 38px;
+			gap: 8px;
+		}
+		.order-tabs-group {
+			display: flex;
+			align-items: center;
+			flex-wrap: wrap;
+		}
+		.order-tab-btn {
+			height: 38px;
+			padding: 0 14px;
+			font-size: 12px;
+			font-weight: 600;
+			color: #475569;
+			background: transparent;
+			border: none;
+			border-bottom: 2px solid transparent;
+			cursor: pointer;
+			display: inline-flex;
+			align-items: center;
+			gap: 5px;
+			transition: all 0.15s ease;
+		}
+		.order-tab-btn:hover {
+			color: #634c9f;
+			background: #fafafa;
+		}
+		.order-tab-btn.active {
+			color: #634c9f;
+			border-bottom-color: #634c9f;
+			font-weight: 700;
+			background: #ffffff;
+		}
+		.order-tab-count {
+			background: #f1f5f9;
+			color: #334155;
+			font-size: 10px;
+			padding: 1px 6px;
+			font-weight: 700;
+			border: 1px solid #e2e8f0;
+			line-height: 1.2;
+		}
+		.order-tab-btn.active .order-tab-count {
+			background: #ede9fe;
+			color: #634c9f;
+			border-color: #ddd6fe;
+		}
+		.order-search-compact {
+			display: flex;
+			align-items: center;
+			gap: 6px;
+			background: #f8fafc;
+			border: 1px solid #cbd5e1;
+			padding: 0 8px;
+			height: 26px;
+			width: 220px;
+			max-width: 100%;
+			margin-left: auto;
+			margin-right: 8px;
+		}
+		.order-search-compact i {
+			font-size: 11px;
+			color: #64748b;
+		}
+		.order-search-compact input {
+			border: none !important;
+			outline: none !important;
+			box-shadow: none !important;
+			background: transparent !important;
+			font-size: 11.5px !important;
+			color: #0f172a !important;
+			width: 100% !important;
+			height: 24px !important;
+			line-height: 24px !important;
+			padding: 0 !important;
+			margin: 0 !important;
+		}
+		.order-search-compact input::placeholder {
+			color: #94a3b8;
+		}
+		.order-search-compact:focus-within {
+			background: #ffffff;
+			border-color: #634c9f;
+		}
+
+		/* Order Item Card (Daraz / Amazon Clean Market Layout) */
+		.order-group-card {
+			background: #ffffff;
+			border: 1px solid #cbd5e1;
+			margin-bottom: 12px;
+			overflow: hidden;
+			transition: border-color 0.2s ease, box-shadow 0.2s ease;
+		}
+		.order-group-card:hover {
+			border-color: #94a3b8;
+			box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+		}
+		.order-group-header {
+			background: #f8fafc;
+			border-bottom: 1px solid #e2e8f0;
+			padding: 7px 12px;
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			justify-content: space-between;
+			font-size: 12px;
+			gap: 8px;
+		}
+		.store-badge {
+			display: inline-flex;
+			align-items: center;
+			gap: 5px;
+			font-weight: 700;
+			color: #0f172a;
+		}
+		.store-badge i {
+			color: #634c9f;
+			font-size: 13px;
+		}
+		.order-status-pill {
+			font-size: 11px;
+			font-weight: 700;
+			padding: 2px 8px;
+			border: 1px solid transparent;
+			text-transform: capitalize;
+		}
+		.status-in-transit {
+			background: #e0f2fe;
+			color: #0369a1;
+			border-color: #bae6fd;
+		}
+		.status-completed {
+			background: #ecfdf5;
+			color: #047857;
+			border-color: #a7f3d0;
+		}
+		.status-processing {
+			background: #fef3c7;
+			color: #b45309;
+			border-color: #fde68a;
+		}
+		.status-cancelled {
+			background: #f1f5f9;
+			color: #475569;
+			border-color: #e2e8f0;
+		}
+
+		.order-item-row {
+			padding: 10px 12px;
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: 12px;
+			border-bottom: 1px solid #f1f5f9;
+		}
+		.order-item-row:last-child {
+			border-bottom: none;
+		}
+		.order-item-thumb {
+			width: 56px;
+			height: 56px;
+			object-fit: cover;
+			background: #f8fafc;
+			border: 1px solid #e2e8f0;
+			flex-shrink: 0;
+		}
+		.order-item-info {
+			flex: 1;
+			min-width: 180px;
+		}
+		.order-item-title {
+			font-size: 13px;
+			font-weight: 700;
+			color: #0f172a;
+			margin-bottom: 2px;
+			line-height: 1.3;
+		}
+		.order-item-meta {
+			font-size: 11.5px;
+			color: #64748b;
+			margin-bottom: 0;
+		}
+		.order-item-price {
+			font-size: 14px;
+			font-weight: 700;
+			color: #0f172a;
+			min-width: 90px;
+			text-align: right;
+		}
+		.order-item-qty {
+			font-size: 12px;
+			color: #64748b;
+			margin-left: 10px;
+			min-width: 50px;
+		}
+
+		/* Live Tracking Progress Bar */
+		.order-tracking-stepper {
+			background: #f8fafc;
+			border-top: 1px solid #e2e8f0;
+			padding: 10px 12px;
+		}
+		.stepper-progress-wrap {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			position: relative;
+			margin: 12px 0 6px;
+		}
+		.stepper-progress-bar {
+			position: absolute;
+			top: 14px;
+			left: 20px;
+			right: 20px;
+			height: 3px;
+			background: #e2e8f0;
+			z-index: 1;
+		}
+		.stepper-progress-active {
+			height: 100%;
+			background: #634c9f;
+			width: 66%;
+		}
+		.step-node {
+			position: relative;
+			z-index: 2;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			text-align: center;
+			width: 90px;
+		}
+		.step-dot {
+			width: 30px;
+			height: 30px;
+			border-radius: 50%;
+			background: #ffffff;
+			border: 2px solid #cbd5e1;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			font-size: 12px;
+			color: #94a3b8;
+			margin-bottom: 6px;
+		}
+		.step-node.completed .step-dot {
+			background: #634c9f;
+			border-color: #634c9f;
+			color: #ffffff;
+		}
+		.step-node.active .step-dot {
+			background: #ffffff;
+			border-color: #634c9f;
+			color: #634c9f;
+			box-shadow: 0 0 0 4px #ede9fe;
+		}
+		.step-label {
+			font-size: 11px;
+			font-weight: 600;
+			color: #64748b;
+		}
+		.step-node.completed .step-label,
+		.step-node.active .step-label {
+			color: #0f172a;
+			font-weight: 700;
+		}
+
+		/* Footer Actions */
+		.order-group-footer {
+			background: #ffffff;
+			border-top: 1px solid #f1f5f9;
+			padding: 8px 12px;
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			justify-content: space-between;
+			gap: 8px;
+			font-size: 11.5px;
+		}
+		.btn-track-action {
+			font-size: 11.5px;
+			font-weight: 600;
+			padding: 4px 10px;
+			border: 1px solid #cbd5e1;
+			background: #ffffff;
+			color: #334155;
+			text-decoration: none;
+			transition: all 0.15s ease;
+		}
+		.btn-track-action:hover {
+			border-color: #634c9f;
+			color: #634c9f;
+			background: #f5f3ff;
+		}
+		.btn-track-primary {
+			background: #634c9f;
+			border-color: #634c9f;
+			color: #ffffff;
+		}
+		.btn-track-primary:hover {
+			background: #503d82;
+			border-color: #503d82;
+			color: #ffffff;
+		}
+
+		/* Pagination */
+		.pagination-daraz {
+			display: flex;
+			align-items: center;
+			justify-content: flex-end;
+			gap: 4px;
+			margin-top: 14px;
+			font-size: 12px;
+		}
+		.page-btn {
+			width: 28px;
+			height: 28px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			border: 1px solid #cbd5e1;
+			background: #ffffff;
+			color: #475569;
+			text-decoration: none;
+			font-weight: 600;
+			font-size: 11.5px;
+		}
+		.page-btn.active {
+			background: #634c9f;
+			border-color: #634c9f;
+			color: #ffffff;
+		}
+	</style>
+  <link rel="stylesheet" href="{% static 'web/css/branding.css' %}?v=clean-search-v1">
+<link rel="stylesheet" href="{% static 'web/css/font-awesome.min.css' %}">
+</head>
+<body class="page-template-default page terai-track-order-page">
+{% include 'catalog/storefront/assets.html' with include_drawer=True %}
+
+	<div id="page" class="site">
+		{% include 'web/header.html' with active_page='track-order' %}
+
+		<!-- ========================================================
+		     MAIN TRACK ORDER LAYOUT: Desktop Extended Categories / Orders Hub
+		     Flush Left (ps-0), Zero Border Radius, Sticky Sidebar & Scroll Effect
+		     ======================================================== -->
+		<main id="main" class="site-primary track-main-layout">
+			<div class="container-fluid ps-0 pe-0 pe-xl-5 track-main-container">
+				<div class="track-main-row">
+
+					<!-- Left Column: Desktop Only (Hidden on Mobile) -->
+					<aside class="track-sidebar-col d-none d-xl-flex" id="track-sidebar">
+
+
+						<!-- Widget 2: Order Status Filters -->
+						<div class="track-sidebar-widget">
+							<div class="sidebar-widget-header">
+								<h4 class="sidebar-widget-title"><i class="klb-icon-truck"></i> Track Shipments</h4>
+							</div>
+							<ul class="sidebar-cat-list">
+								<li class="sidebar-cat-item">
+									<a href="#" class="sidebar-cat-link active" onclick="filterOrders('all', document.querySelectorAll('.order-tab-btn')[0]); return false;">
+										<span><i class="klb-icon-package me-2 text-primary"></i>All Orders</span>
+										<span class="cat-count">0</span>
+									</a>
+								</li>
+								<li class="sidebar-cat-item">
+									<a href="#" class="sidebar-cat-link" onclick="filterOrders('in-transit', document.querySelectorAll('.order-tab-btn')[1]); return false;">
+										<span><i class="klb-icon-truck me-2 text-primary"></i>To Receive / In Transit</span>
+										<span class="cat-count" style="background: #e0f2fe; color: #0369a1;">0</span>
+									</a>
+								</li>
+								<li class="sidebar-cat-item">
+									<a href="#" class="sidebar-cat-link" onclick="filterOrders('processing', document.querySelectorAll('.order-tab-btn')[2]); return false;">
+										<span><i class="klb-icon-clock me-2 text-primary"></i>To Ship / Packing</span>
+										<span class="cat-count" style="background: #fef3c7; color: #b45309;">0</span>
+									</a>
+								</li>
+								<li class="sidebar-cat-item">
+									<a href="#" class="sidebar-cat-link" onclick="filterOrders('completed', document.querySelectorAll('.order-tab-btn')[3]); return false;">
+										<span><i class="klb-icon-check-circle me-2 text-primary"></i>Delivered</span>
+										<span class="cat-count" style="background: #ecfdf5; color: #047857;">0</span>
+									</a>
+								</li>
+								<li class="sidebar-cat-item">
+									<a href="#" class="sidebar-cat-link" onclick="filterOrders('cancelled', document.querySelectorAll('.order-tab-btn')[4]); return false;">
+										<span><i class="klb-icon-rotate-ccw me-2 text-primary"></i>Returns &amp; Cancelled</span>
+										<span class="cat-count">0</span>
+									</a>
+								</li>
+							</ul>
+						</div>
+					</aside>
+
+					<!-- Right Content Column: In-Content Breadcrumbs, Filters, & Orders Feed -->
+					<div class="track-content-col">
+						<!-- In-content Breadcrumbs -->
+						<nav class="track-breadcrumbs" aria-label="breadcrumb">
+							<a href="{% url 'web:home' %}">Home</a>
+							<span class="breadcrumb-separator"><i class="klb-icon-arrow-right" style="font-size: 9px;"></i></span>
+							<span class="breadcrumb-current">My Orders &amp; Delivery Tracking</span>
+						</nav>
+						<!-- Status Tabs & Quick Filter (Compact Single-Row Bar) -->
+						<div class="order-filter-bar-compact">
+							<div class="order-tabs-group">
+								<button class="order-tab-btn active" onclick="filterOrders('all', this)">All <span class="order-tab-count">0</span></button>
+								<button class="order-tab-btn" onclick="filterOrders('in-transit', this)">To Receive <span class="order-tab-count">0</span></button>
+								<button class="order-tab-btn" onclick="filterOrders('processing', this)">To Ship <span class="order-tab-count">0</span></button>
+								<button class="order-tab-btn" onclick="filterOrders('completed', this)">Delivered <span class="order-tab-count">0</span></button>
+								<button class="order-tab-btn" onclick="filterOrders('cancelled', this)">Cancelled <span class="order-tab-count">0</span></button>
+							</div>
+							<div class="order-search-compact">
+								<i class="klb-icon-search"></i>
+								<input type="text" id="quick-filter-input" onkeyup="filterByKeyword(this.value)" placeholder="Search order ID or item...">
+							</div>
+						</div>
+
+                        <div id="real-orders" aria-live="polite"><p>Loading your orders…</p></div>
+                        <button type="button" class="btn-track-action" id="order-browser-notifications">Enable browser notifications</button>
+
+					</div>
+				</div>
+			</div>
+		</main>
+
+		<!-- Footer -->
+		{% include 'web/footer.html' %}
+	</div>
+
+	<!-- Interactive Filtering & Tracking Scripts -->
+	<script src="{% static 'web/' %}js/jquery.min.js"></script>
+	<script src="{% static 'web/' %}js/bootstrap.bundle.min.js"></script>
+	<script>
+		// Tab Filtering Logic
+		function filterOrders(status, btnElem) {
+			if (btnElem) {
+				document.querySelectorAll('.order-tab-btn').forEach(b => b.classList.remove('active'));
+				btnElem.classList.add('active');
+			}
+
+			const cards = document.querySelectorAll('.order-item-card');
+			cards.forEach(card => {
+				const cardStatus = card.getAttribute('data-status');
+				if (status === 'all' || cardStatus === status) {
+					card.style.display = 'block';
+				} else {
+					card.style.display = 'none';
+				}
+			});
+		}
+
+		// Search Input Filter
+		function filterByKeyword(query) {
+			const q = query.toLowerCase().trim();
+			const cards = document.querySelectorAll('.order-item-card');
+			cards.forEach(card => {
+				const text = (card.getAttribute('data-keywords') + ' ' + card.innerText).toLowerCase();
+				if (!q || text.includes(q)) {
+					card.style.display = 'block';
+				} else {
+					card.style.display = 'none';
+				}
+			});
+		}
+
+		// Direct Order ID Lookup
+		function runOrderSearch() {
+			const inputEl = document.getElementById('quick-filter-input') || document.getElementById('order-search-input');
+			const orderId = inputEl ? inputEl.value.trim() : '';
+			filterByKeyword(orderId);
+			const firstMatch = document.querySelector('.order-item-card[style*="display: block"], .order-item-card:not([style*="display: none"])');
+			if (firstMatch) {
+				firstMatch.scrollIntoView({ behavior: 'smooth', block: 'center' });
+				firstMatch.style.borderColor = '#634c9f';
+				firstMatch.style.boxShadow = '0 0 0 2px rgba(99, 76, 159, 0.25)';
+			}
+		}
+
+
+	</script>
+	<script src="{% static 'web/' %}js/terai-interactive.js?v=drawer-close-only-v1"></script>
+
+	{% include 'web/includes/mobile-navbar.html' %}
+
+
+
+</body>
+</html>
+

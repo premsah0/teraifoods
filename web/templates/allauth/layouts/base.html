@@ -1,0 +1,32 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{% block head_title %}Your account{% endblock %} ? Terai Food</title>
+  <link rel="icon" href="{% static 'web/images/terai_food_logo.png' %}">
+  <link rel="stylesheet" href="{% static 'web/css/customer-auth.css' %}?v=original-popup-2">
+  <script src="{% static 'web/js/customer-auth.js' %}?v=auth-home-3" defer></script>
+  {% block extra_head %}{% endblock %}
+  <link rel="stylesheet" href="{% static 'web/css/branding.css' %}?v=clean-search-v1">
+</head>
+<body>
+  <main class="auth-layout">
+    <section class="auth-card klb-authentication-modal" aria-label="Your account">
+      <a class="auth-close" href="{% url 'web:home-root' %}" aria-label="Close account form">&times;</a>
+      {% if messages %}<div class="messages" role="status">{% for message in messages %}<p>{{ message }}</p>{% endfor %}</div>{% endif %}
+      {% block body %}{% block content %}{% endblock %}{% endblock %}
+    </section>
+  </main>
+  {% if user.is_authenticated %}
+  <script>
+    if (window.parent !== window) {
+      window.parent.postMessage({ type: 'terai-auth-complete', next: '/manage-profile/' }, window.location.origin);
+    } else {
+      window.location.assign('/manage-profile/');
+    }
+  </script>
+  {% endif %}
+  {% block extra_body %}{% endblock %}
+</body>
+</html>

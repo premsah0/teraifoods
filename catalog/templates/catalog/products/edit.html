@@ -1,0 +1,763 @@
+{% extends 'catalog/base.html' %}
+{% block title %}{% if product.pk %}Edit {{ product.name }}{% else %}Add Product{% endif %}{% endblock %}
+{% block breadcrumb %}<a href="{% url 'products:index' %}">Products</a> / {% if product.pk %}{{ product.name }}{% else %}Add New{% endif %}{% endblock %}
+
+{% block category_content %}
+<div class="product-edit-page">
+  <!-- Top Header Toolbar -->
+  <div class="product-header-toolbar">
+    <div>
+      <h1 class="product-page-title">
+        {% if product.pk %}{{ product.name }}{% else %}Add Product{% endif %}
+      </h1>
+      {% if product.pk %}
+        <div class="product-badge-strip" style="margin-top: 4px; margin-bottom: 0;">
+          <span class="product-id-pill">ID #{{ product.pk }}</span>
+          {% if product.is_published %}
+            <span class="status-chip chip-live">Published</span>
+          {% else %}
+            <span class="status-chip chip-draft">Draft</span>
+          {% endif %}
+          {% if product.is_archived %}
+            <span class="status-chip chip-archived">Archived</span>
+          {% endif %}
+          {% if product.stock_confirmed %}
+            {% if product.stock <= product.low_stock_threshold %}
+              <span class="product-stock-pill pill-low-stock">Stock: {{ product.stock }} (Low)</span>
+            {% else %}
+              <span class="product-stock-pill pill-in-stock">Stock: {{ product.stock }}</span>
+            {% endif %}
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+    <div class="product-header-actions">
+      <a href="{% url 'products:index' %}" class="btn-action btn-outline">
+        <i class="fa fa-arrow-left"></i> Back to Products
+      </a>
+      <button type="button" class="btn-action btn-primary" onclick="document.getElementById('product-main-form').requestSubmit();">
+        <i class="fa fa-save"></i> Save Product
+      </button>
+    </div>
+  </div>
+
+  <!-- Form Non-Field Errors -->
+  {% if form.non_field_errors %}
+    <div class="form-banner-errors">
+      <strong><i class="fa fa-exclamation-circle"></i> Please fix the following errors:</strong>
+      {{ form.non_field_errors }}
+    </div>
+  {% endif %}
+
+  <!-- Main Product Form in a Single Box -->
+  <form method="post" id="product-main-form" class="product-form" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+
+    <div class="product-form-box">
+      <!-- Section 1: Identification & Taxonomy -->
+      <div class="form-section-divider">
+        <i class="fa fa-barcode"></i> Identification & Taxonomy
+      </div>
+
+      <div class="grid-4-cols">
+        <!-- Row 1: Name (span 2), Slug (span 1), SKU (span 1) -->
+        <div class="form-col col-span-2 {% if form.name.errors %}has-error{% endif %}">
+          <label class="form-label" for="{{ form.name.id_for_label }}">
+            <span>Product Name <span class="req">*</span></span>
+          </label>
+          {{ form.name }}
+          {% if form.name.errors %}<div class="field-error">{{ form.name.errors }}</div>{% endif %}
+        </div>
+
+        <div class="form-col col-span-1 {% if form.slug.errors %}has-error{% endif %}">
+          <div class="label-with-tool">
+            <label class="form-label" for="{{ form.slug.id_for_label }}">
+              <span>Slug <span class="req">*</span></span>
+            </label>
+            <button type="button" id="btn-toggle-slug-lock" class="btn-slug-toggle" title="Unlock/Lock auto-generation">
+              <i class="fa fa-link" id="icon-slug-lock"></i> Auto
+            </button>
+          </div>
+          {{ form.slug }}
+          {% if form.slug.errors %}<div class="field-error">{{ form.slug.errors }}</div>{% endif %}
+        </div>
+
+        <div class="form-col col-span-1 {% if form.sku.errors %}has-error{% endif %}">
+          <div class="label-with-tool">
+            <label class="form-label" for="{{ form.sku.id_for_label }}">
+              <span>SKU</span>
+            </label>
+            <button type="button" id="btn-generate-sku" class="btn-gen-sku" title="Generate SKU">
+              <i class="fa fa-random"></i> Generate
+            </button>
+          </div>
+          {{ form.sku }}
+          {% if form.sku.errors %}<div class="field-error">{{ form.sku.errors }}</div>{% endif %}
+        </div>
+
+        <!-- Row 2: Category (span 1), Subcategory (span 1), Weight (span 1), Weight Unit (span 1) -->
+        <div class="form-col col-span-1 {% if form.category.errors %}has-error{% endif %}">
+          <label class="form-label" for="{{ form.category.id_for_label }}">
+            <span>Category <span class="req">*</span></span>
+          </label>
+          {{ form.category }}
+          {% if form.category.errors %}<div class="field-error">{{ form.category.errors }}</div>{% endif %}
+        </div>
+
+        <div class="form-col col-span-1 {% if form.subcategory.errors %}has-error{% endif %}">
+          <label class="form-label" for="{{ form.subcategory.id_for_label }}">
+            <span>Subcategory</span>
+          </label>
+          {{ form.subcategory }}
+          {% if form.subcategory.errors %}<div class="field-error">{{ form.subcategory.errors }}</div>{% endif %}
+        </div>
+
+        <div class="form-col col-span-1 {% if form.weight.errors %}has-error{% endif %}">
+          <label class="form-label" for="{{ form.weight.id_for_label }}">
+            <span>Weight</span>
+          </label>
+          {{ form.weight }}
+          {% if form.weight.errors %}<div class="field-error">{{ form.weight.errors }}</div>{% endif %}
+        </div>
+
+        <div class="form-col col-span-1 {% if form.weight_unit.errors %}has-error{% endif %}">
+          <label class="form-label" for="{{ form.weight_unit.id_for_label }}">
+            <span>Unit</span>
+          </label>
+          {{ form.weight_unit }}
+          {% if form.weight_unit.errors %}<div class="field-error">{{ form.weight_unit.errors }}</div>{% endif %}
+        </div>
+      </div>
+
+      <!-- Section 2: Pricing & Stock -->
+      <div class="form-section-divider">
+        <i class="fa fa-money"></i> Pricing & Stock
+      </div>
+
+      <div class="grid-4-cols">
+        <!-- Row 3: Regular Price, Sale Price, Initial Stock/Metric, Low Stock Alert -->
+        <div class="form-col col-span-1 {% if form.regular_price.errors %}has-error{% endif %}">
+          <label class="form-label" for="{{ form.regular_price.id_for_label }}">
+            <span>Regular Price <span class="req">*</span></span>
+          </label>
+          <div class="input-currency-wrap">
+            <span class="curr-symbol">£</span>
+            {{ form.regular_price }}
+          </div>
+          {% if form.regular_price.errors %}<div class="field-error">{{ form.regular_price.errors }}</div>{% endif %}
+        </div>
+
+        <div class="form-col col-span-1 {% if form.sale_price.errors %}has-error{% endif %}">
+          <div class="label-with-tool">
+            <label class="form-label" for="{{ form.sale_price.id_for_label }}">
+              <span id="sale-price-label-text">Sale Price</span>
+            </label>
+            <span id="discount-calc-badge" class="badge-discount" style="display:none;">-0%</span>
+          </div>
+          <div class="input-currency-wrap">
+            <span class="curr-symbol">£</span>
+            {{ form.sale_price }}
+          </div>
+          {% if form.sale_price.errors %}<div class="field-error">{{ form.sale_price.errors }}</div>{% endif %}
+        </div>
+
+        {% if not product.pk %}
+          <div class="form-col col-span-1 {% if form.initial_stock.errors %}has-error{% endif %}">
+            <label class="form-label" for="{{ form.initial_stock.id_for_label }}">
+              <span>Initial Stock</span>
+            </label>
+            {{ form.initial_stock }}
+            {% if form.initial_stock.errors %}<div class="field-error">{{ form.initial_stock.errors }}</div>{% endif %}
+          </div>
+        {% else %}
+          <div class="form-col col-span-1">
+            <label class="form-label" style="display: flex; justify-content: space-between; align-items: center;">
+              <span>Confirmed Stock</span>
+              <button type="button" class="js-open-stock-modal" style="background: none; border: none; color: #16a34a; font-size: 11px; font-weight: 600; cursor: pointer; padding: 0; text-decoration: underline;">
+                <i class="fa fa-pencil-square-o"></i> Adjust
+              </button>
+            </label>
+            <div class="static-metric-box js-open-stock-modal" style="cursor: pointer;" title="Click to adjust stock">
+              <span class="metric-val">{% if product.stock_confirmed %}{{ product.stock }}{% else %}—{% endif %}</span>
+              <span class="metric-sub">{% if product.stock_confirmed %}units{% else %}uncounted{% endif %}</span>
+            </div>
+          </div>
+        {% endif %}
+
+        <div class="form-col col-span-1 {% if form.low_stock_threshold.errors %}has-error{% endif %}">
+          <label class="form-label" for="{{ form.low_stock_threshold.id_for_label }}">
+            <span>Low Stock Alert</span>
+          </label>
+          {{ form.low_stock_threshold }}
+          {% if form.low_stock_threshold.errors %}<div class="field-error">{{ form.low_stock_threshold.errors }}</div>{% endif %}
+        </div>
+      </div>
+
+      <!-- Section 3: Merchandising & Visibility -->
+      <div class="form-section-divider">
+        <i class="fa fa-sliders"></i> Merchandising & Visibility
+      </div>
+
+      <!-- Row 4: 4 Columns (Featured, New Arrival, Best Seller, Published) -->
+      <div class="grid-4-cols" style="margin-bottom: 8px;">
+        <label class="toggle-card {% if form.featured.value %}is-checked{% endif %}" id="card_id_featured">
+          <span class="toggle-card-label">
+            <span class="toggle-card-icon icon-amber"><i class="fa fa-star"></i></span>
+            Featured
+          </span>
+          {{ form.featured }}
+        </label>
+
+        <label class="toggle-card {% if form.new_arrival.value %}is-checked{% endif %}" id="card_id_new_arrival">
+          <span class="toggle-card-label">
+            <span class="toggle-card-icon icon-blue"><i class="fa fa-bolt"></i></span>
+            New Arrival
+          </span>
+          {{ form.new_arrival }}
+        </label>
+
+        <label class="toggle-card {% if form.best_seller.value %}is-checked{% endif %}" id="card_id_best_seller">
+          <span class="toggle-card-label">
+            <span class="toggle-card-icon icon-rose"><i class="fa fa-fire"></i></span>
+            Best Seller
+          </span>
+          {{ form.best_seller }}
+        </label>
+
+        <label class="toggle-card {% if form.is_published.value %}is-checked{% endif %}" id="card_id_is_published">
+          <span class="toggle-card-label">
+            <span class="toggle-card-icon icon-green"><i class="fa fa-globe"></i></span>
+            Published
+          </span>
+          {{ form.is_published }}
+        </label>
+      </div>
+
+      <!-- Row 5: 4 Columns (Active [1], Archived [1], Main Image [2]) -->
+      <div class="grid-4-cols">
+        <label class="toggle-card {% if form.is_active.value %}is-checked{% endif %}" id="card_id_is_active">
+          <span class="toggle-card-label">
+            <span class="toggle-card-icon icon-blue"><i class="fa fa-check-square"></i></span>
+            Active
+          </span>
+          {{ form.is_active }}
+        </label>
+
+        <label class="toggle-card {% if form.is_archived.value %}is-checked{% endif %}" id="card_id_is_archived">
+          <span class="toggle-card-label">
+            <span class="toggle-card-icon icon-muted"><i class="fa fa-archive"></i></span>
+            Archived
+          </span>
+          {{ form.is_archived }}
+        </label>
+
+        <!-- Product Image Upload Field (Span 2) -->
+        <div class="form-col col-span-2 {% if form.image.errors %}has-error{% endif %}">
+          <label class="form-label" for="id_image">
+            <span>Main Image Upload</span>
+          </label>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <input type="file" name="image" id="id_image" accept="image/jpeg,image/png,image/webp,image/avif" style="height: 28px; padding: 2px 4px; font-size: 11px;">
+            <img id="add-image-preview" class="add-image-preview-thumb" alt="Preview">
+          </div>
+          {% if form.image.errors %}<div class="field-error">{{ form.image.errors }}</div>{% endif %}
+        </div>
+      </div>
+
+      <!-- Section 4: Description -->
+      <div class="form-section-divider">
+        <i class="fa fa-align-left"></i> Description
+      </div>
+
+      <div class="grid-4-cols">
+        <div class="form-col col-span-4 {% if form.description.errors %}has-error{% endif %}">
+          {{ form.description }}
+          {% if form.description.errors %}<div class="field-error">{{ form.description.errors }}</div>{% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Action Bar -->
+    <div class="product-bottom-bar">
+      <div class="shortcut-tip">
+        <i class="fa fa-keyboard-o"></i> <kbd>Ctrl</kbd> + <kbd>S</kbd> to save
+      </div>
+      <div class="bottom-bar-right">
+        <a href="{% url 'products:index' %}" class="btn-action btn-outline">Cancel</a>
+        <button type="submit" class="btn-action btn-primary">
+          <i class="fa fa-save"></i> Save Product
+        </button>
+      </div>
+    </div>
+  </form>
+
+  {{ subcategories|json_script:'product-subcategories' }}
+
+  {% if product.pk %}
+    <!-- Images Box (Edit Mode) -->
+    <div class="product-form-box">
+      <div class="form-section-divider" style="margin-top: 0;">
+        <i class="fa fa-picture-o"></i> Images
+      </div>
+
+      <div class="product-images-grid">
+        {% for image in product.images.all %}
+          <div class="image-tile {% if image.is_main %}is-main{% endif %}">
+            {% if image.is_main %}
+              <span class="image-tile-badge"><i class="fa fa-star"></i> Main</span>
+            {% endif %}
+            <div class="image-thumb-wrap">
+              <img src="{{ image.url }}" alt="{{ image.alt|default:product.name }}" loading="lazy">
+            </div>
+            <div class="image-tile-meta">
+              <span><strong>#{{ image.pk }}</strong> · Pos {{ image.position }}</span>
+            </div>
+            <div class="image-tile-actions">
+              <form method="post" action="{% url 'products:images' product.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="image_id" value="{{ image.pk }}">
+                {% if not image.is_main %}
+                  <button type="submit" name="action" value="main" class="btn-image-action">
+                    <i class="fa fa-check"></i> Main
+                  </button>
+                {% else %}
+                  <select name="replacement_id" aria-label="Replacement main image" class="btn-image-action" style="padding: 1px 4px; font-size: 9.5px;">
+                    <option value="">Replace with...</option>
+                    {% for other in product.images.all %}
+                      {% if other.pk != image.pk %}
+                        <option value="{{ other.pk }}">#{{ other.pk }} (Pos {{ other.position }})</option>
+                      {% endif %}
+                    {% endfor %}
+                  </select>
+                {% endif %}
+                <button type="submit" name="action" value="delete" class="btn-image-action btn-image-delete" onclick="return confirm('Delete this image?');">
+                  <i class="fa fa-trash"></i>
+                </button>
+              </form>
+            </div>
+          </div>
+        {% empty %}
+          <div class="col-span-4" style="padding: 14px; text-align: center; color: #64748b; background: #f8fafc; border: 1px dashed #cbd5e1; font-size: 11px;">
+            No images uploaded yet.
+          </div>
+        {% endfor %}
+      </div>
+
+      <!-- Upload Strip -->
+      <div class="image-upload-strip">
+        <form method="post" enctype="multipart/form-data" action="{% url 'products:images' product.pk %}" class="image-upload-form">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="upload">
+          <input type="file" name="image" accept="image/jpeg,image/png,image/webp,image/avif" required aria-label="Upload product image">
+          <label style="font-size: 11px; display: inline-flex; align-items: center; gap: 4px; cursor: pointer;">
+            <input type="checkbox" name="main"> Main image
+          </label>
+          <button type="submit" class="btn-action btn-primary" style="padding: 3px 10px;">
+            <i class="fa fa-upload"></i> Upload
+          </button>
+        </form>
+
+        <form method="post" action="{% url 'products:images' product.pk %}" class="image-reorder-form">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="reorder">
+          <input type="text" name="order" value="{% for image in product.images.all %}{{ image.pk }}{% if not forloop.last %},{% endif %}{% endfor %}" required placeholder="1,2,3" style="width: 80px !important;">
+          <button type="submit" class="btn-action btn-outline" style="padding: 3px 8px;">
+            <i class="fa fa-sort-amount-asc"></i> Save Order
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Inventory Box with Audit Action (Edit Mode) -->
+    <div class="product-form-box">
+      <div class="form-section-divider" style="margin-top: 0; display: flex; justify-content: space-between; align-items: center;">
+        <span><i class="fa fa-cubes"></i> Inventory History</span>
+        <button type="button" class="btn-audit-trigger js-open-stock-modal">
+          <i class="fa fa-pencil-square-o"></i> Stock Adjustment
+        </button>
+      </div>
+
+      <!-- Stock History Audit Table -->
+      <table class="stock-history-table">
+        <thead>
+          <tr>
+            <th>Timestamp</th>
+            <th>Previous</th>
+            <th>Adjustment</th>
+            <th>New Stock</th>
+            <th>Type / Reference</th>
+            <th>Reason</th>
+            <th>Actor</th>
+            <th style="text-align: center; width: 60px;">Audit</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for audit in history %}
+            <tr>
+              <td>{{ audit.created_at|date:"Y-m-d H:i" }}</td>
+              <td>{{ audit.previous_quantity }}</td>
+              <td style="font-weight: 700; color: {% if audit.adjustment > 0 %}#16a34a{% elif audit.adjustment < 0 %}#dc2626{% else %}#475569{% endif %};">
+                {% if audit.adjustment > 0 %}+{% endif %}{{ audit.adjustment }}
+              </td>
+              <td style="font-weight: 700;">{{ audit.new_quantity }}</td>
+              <td><span class="status-chip">{{ audit.adjustment_type }}</span> {{ audit.reference }}</td>
+              <td>{{ audit.reason }}</td>
+              <td>{{ audit.actor|default:'System' }}</td>
+              <td style="text-align: center;">
+                <button type="button" class="btn-audit-trigger js-open-stock-modal" title="Record adjustment">
+                  <i class="fa fa-pencil-square-o"></i>
+                </button>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="8" style="text-align: center; color: #94a3b8; padding: 10px;">
+                No stock history logged yet. Click <strong>Stock Adjustment</strong> to record your first stock count.
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      {% if history.paginator.num_pages > 1 %}
+        <nav aria-label="Stock history pages" class="category-pagination" style="margin-top: 8px;">
+          {% if history.has_previous %}
+            <a href="?history_page={{ history.previous_page_number }}" class="btn-action btn-outline" style="padding: 2px 8px;">&laquo; Newer</a>
+          {% endif %}
+          <span style="font-size: 11px; color: #64748b;">
+            Page {{ history.number }} of {{ history.paginator.num_pages }}
+          </span>
+          {% if history.has_next %}
+            <a href="?history_page={{ history.next_page_number }}" class="btn-action btn-outline" style="padding: 2px 8px;">Older &raquo;</a>
+          {% endif %}
+        </nav>
+      {% endif %}
+    </div>
+
+    <!-- Stock Adjustment Modal Popup -->
+    <div class="stock-modal-backdrop" id="stock-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="stock-modal-title">
+      <div class="stock-modal-window">
+        <div class="stock-modal-header">
+          <h3 class="stock-modal-title" id="stock-modal-title">
+            <i class="fa fa-pencil-square-o"></i> Stock Adjustment
+          </h3>
+          <button type="button" class="btn-close-modal" id="btn-close-modal-x" aria-label="Close">&times;</button>
+        </div>
+        <div class="stock-modal-body">
+          <div style="font-size: 11px; color: #475569; display: flex; justify-content: space-between; padding-bottom: 4px; border-bottom: 1px solid #f1f5f9;">
+            <span>Current Stock: <strong>{% if product.stock_confirmed %}{{ product.stock }} units{% else %}Uncounted{% endif %}</strong></span>
+            <span>Alert: <strong>{{ product.low_stock_threshold }} units</strong></span>
+          </div>
+
+          <!-- Direction Selector (+ / -) -->
+          <div class="form-col">
+            <label class="form-label"><span>Adjustment Type</span></label>
+            <div class="stock-dir-group">
+              <button type="button" id="btn-dir-add" class="btn-dir is-active-add">
+                <i class="fa fa-plus"></i> Increase (+)
+              </button>
+              <button type="button" id="btn-dir-sub" class="btn-dir">
+                <i class="fa fa-minus"></i> Decrease (−)
+              </button>
+            </div>
+          </div>
+
+          <!-- Value -->
+          <div class="form-col">
+            <label class="form-label" for="stock-modal-val"><span>Quantity (Units) <span class="req">*</span></span></label>
+            <input type="number" id="stock-modal-val" min="1" step="1" required placeholder="e.g. 10" style="height: 28px; font-size: 11.5px;">
+          </div>
+
+          <!-- Reason -->
+          <div class="form-col">
+            <label class="form-label" for="stock-modal-reason"><span>Reason / Reference <span class="req">*</span></span></label>
+            <input type="text" id="stock-modal-reason" required placeholder="e.g. Restock shipment, damaged goods" style="height: 28px; font-size: 11.5px;">
+          </div>
+
+          <form method="post" id="stock-modal-form" action="{% url 'products:stock' product.pk %}" style="display: none;">
+            {% csrf_token %}
+            <input type="hidden" name="key" value="{{ stock_form.key.value }}">
+            <input type="hidden" name="quantity" id="stock-real-quantity">
+            <input type="hidden" name="reason" id="stock-real-reason">
+          </form>
+        </div>
+        <div class="stock-modal-footer">
+          <button type="button" class="btn-action btn-outline" id="btn-close-modal-cancel">Cancel</button>
+          <button type="button" class="btn-action btn-primary" id="btn-confirm-stock-adjust">
+            <i class="fa fa-check"></i> Record Adjustment
+          </button>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+</div>
+
+<!-- Smart Form JavaScript Helpers -->
+<script>
+(() => {
+  // 1. Dynamic Category -> Subcategory Filtering
+  const category = document.getElementById('id_category');
+  const subcategory = document.getElementById('id_subcategory');
+  const subcategoryScript = document.getElementById('product-subcategories');
+  const options = subcategoryScript ? JSON.parse(subcategoryScript.textContent) : [];
+
+  if (category && subcategory) {
+    category.addEventListener('change', () => {
+      const currentVal = subcategory.value;
+      subcategory.replaceChildren(new Option('---------', ''));
+      const filtered = options.filter(v => String(v.category_id) === category.value);
+      for (const item of filtered) {
+        const opt = new Option(item.name, item.id);
+        if (String(item.id) === String(currentVal)) opt.selected = true;
+        subcategory.add(opt);
+      }
+    });
+  }
+
+  // 2. Featured -> Sale Price validation requirement
+  const featured = document.getElementById('id_featured');
+  const salePrice = document.getElementById('id_sale_price');
+  const saleLabelText = document.getElementById('sale-price-label-text');
+
+  const updateSaleRequired = () => {
+    if (!featured || !salePrice) return;
+    salePrice.required = featured.checked;
+    if (saleLabelText) {
+      if (featured.checked) {
+        saleLabelText.innerHTML = 'Sale Price <span class="req">*</span>';
+      } else {
+        saleLabelText.innerHTML = 'Sale Price';
+      }
+    }
+  };
+  if (featured && salePrice) {
+    featured.addEventListener('change', updateSaleRequired);
+    updateSaleRequired();
+  }
+
+  // 3. Toggle Card visual state sync
+  const toggleCards = [
+    { id: 'id_featured', cardId: 'card_id_featured' },
+    { id: 'id_new_arrival', cardId: 'card_id_new_arrival' },
+    { id: 'id_best_seller', cardId: 'card_id_best_seller' },
+    { id: 'id_is_published', cardId: 'card_id_is_published' },
+    { id: 'id_is_active', cardId: 'card_id_is_active' },
+    { id: 'id_is_archived', cardId: 'card_id_is_archived' },
+  ];
+
+  toggleCards.forEach(({ id, cardId }) => {
+    const input = document.getElementById(id);
+    const card = document.getElementById(cardId);
+    if (input && card) {
+      const syncState = () => {
+        if (input.checked) {
+          card.classList.add('is-checked');
+        } else {
+          card.classList.remove('is-checked');
+        }
+      };
+      input.addEventListener('change', syncState);
+      syncState();
+    }
+  });
+
+  // 4. Auto-Slug generator with Lock/Unlock button
+  const nameInput = document.getElementById('id_name');
+  const slugInput = document.getElementById('id_slug');
+  const slugBtn = document.getElementById('btn-toggle-slug-lock');
+  const slugIcon = document.getElementById('icon-slug-lock');
+  let slugAuto = !slugInput || !slugInput.value;
+
+  const updateSlugLockUI = () => {
+    if (!slugBtn || !slugIcon) return;
+    if (slugAuto) {
+      slugIcon.className = 'fa fa-link';
+      slugBtn.innerHTML = '<i class="fa fa-link"></i> Auto';
+      slugBtn.title = 'Slug is synced with name. Click to unlock manual editing.';
+    } else {
+      slugIcon.className = 'fa fa-pencil';
+      slugBtn.innerHTML = '<i class="fa fa-pencil"></i> Manual';
+      slugBtn.title = 'Slug is manually edited. Click to sync with name.';
+    }
+  };
+  updateSlugLockUI();
+
+  if (slugBtn) {
+    slugBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      slugAuto = !slugAuto;
+      updateSlugLockUI();
+      if (slugAuto && nameInput && slugInput) {
+        slugInput.value = generateSlug(nameInput.value);
+      }
+    });
+  }
+
+  const generateSlug = (text) => {
+    return (text || '')
+      .toString()
+      .toLowerCase()
+      .trim()
+      .replace(/[\s\W-]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+  };
+
+  if (nameInput && slugInput) {
+    nameInput.addEventListener('input', () => {
+      if (slugAuto) {
+        slugInput.value = generateSlug(nameInput.value);
+      }
+    });
+    slugInput.addEventListener('input', () => {
+      slugAuto = false;
+      updateSlugLockUI();
+    });
+  }
+
+  // 5. SKU Generator button
+  const skuInput = document.getElementById('id_sku');
+  const skuBtn = document.getElementById('btn-generate-sku');
+  if (skuBtn && skuInput) {
+    skuBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const prefix = 'TF';
+      const catCode = category && category.options[category.selectedIndex] 
+        ? category.options[category.selectedIndex].text.substring(0, 3).toUpperCase().replace(/[^A-Z]/g, 'GEN') 
+        : 'GEN';
+      const rand = Math.floor(1000 + Math.random() * 9000);
+      skuInput.value = `${prefix}-${catCode}-${rand}`;
+    });
+  }
+
+  // 6. Live discount percentage calculation
+  const regPrice = document.getElementById('id_regular_price');
+  const discountBadge = document.getElementById('discount-calc-badge');
+
+  const updateDiscount = () => {
+    if (!regPrice || !salePrice || !discountBadge) return;
+    const r = parseFloat(regPrice.value);
+    const s = parseFloat(salePrice.value);
+    if (!isNaN(r) && !isNaN(s) && r > 0 && s < r && s > 0) {
+      const pct = Math.round(((r - s) / r) * 100);
+      discountBadge.textContent = `Save ${pct}%`;
+      discountBadge.style.display = 'inline-block';
+    } else {
+      discountBadge.style.display = 'none';
+    }
+  };
+
+  if (regPrice && salePrice) {
+    regPrice.addEventListener('input', updateDiscount);
+    salePrice.addEventListener('input', updateDiscount);
+    updateDiscount();
+  }
+
+  // 7. Live image preview for uploaded file
+  const imgInput = document.getElementById('id_image');
+  const imgPreview = document.getElementById('add-image-preview');
+  if (imgInput && imgPreview) {
+    imgInput.addEventListener('change', () => {
+      const file = imgInput.files && imgInput.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          imgPreview.src = e.target.result;
+          imgPreview.style.display = 'block';
+        };
+        reader.readAsDataURL(file);
+      } else {
+        imgPreview.style.display = 'none';
+      }
+    });
+  }
+
+  // 8. Stock Adjustment Modal (+ / - direction, quantity, reason)
+  let stockDirection = 1;
+  const modalBackdrop = document.getElementById('stock-modal-backdrop');
+  const openButtons = document.querySelectorAll('.js-open-stock-modal');
+  const btnCloseX = document.getElementById('btn-close-modal-x');
+  const btnCloseCancel = document.getElementById('btn-close-modal-cancel');
+  const btnDirAdd = document.getElementById('btn-dir-add');
+  const btnDirSub = document.getElementById('btn-dir-sub');
+  const valInput = document.getElementById('stock-modal-val');
+  const reasonInput = document.getElementById('stock-modal-reason');
+  const realQty = document.getElementById('stock-real-quantity');
+  const realReason = document.getElementById('stock-real-reason');
+  const realForm = document.getElementById('stock-modal-form');
+  const btnConfirm = document.getElementById('btn-confirm-stock-adjust');
+
+  const openStockModal = () => {
+    if (!modalBackdrop) return;
+    modalBackdrop.classList.add('is-open');
+    stockDirection = 1;
+    if (btnDirAdd) btnDirAdd.classList.add('is-active-add');
+    if (btnDirSub) btnDirSub.classList.remove('is-active-sub');
+    if (valInput) { valInput.value = ''; valInput.focus(); }
+    if (reasonInput) reasonInput.value = '';
+  };
+
+  const closeStockModal = () => {
+    if (modalBackdrop) modalBackdrop.classList.remove('is-open');
+  };
+
+  openButtons.forEach(btn => btn.addEventListener('click', openStockModal));
+  if (btnCloseX) btnCloseX.addEventListener('click', closeStockModal);
+  if (btnCloseCancel) btnCloseCancel.addEventListener('click', closeStockModal);
+  if (modalBackdrop) {
+    modalBackdrop.addEventListener('click', (e) => {
+      if (e.target === modalBackdrop) closeStockModal();
+    });
+  }
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modalBackdrop && modalBackdrop.classList.contains('is-open')) {
+      closeStockModal();
+    }
+  });
+
+  if (btnDirAdd && btnDirSub) {
+    btnDirAdd.addEventListener('click', () => {
+      stockDirection = 1;
+      btnDirAdd.classList.add('is-active-add');
+      btnDirSub.classList.remove('is-active-sub');
+    });
+    btnDirSub.addEventListener('click', () => {
+      stockDirection = -1;
+      btnDirSub.classList.add('is-active-sub');
+      btnDirAdd.classList.remove('is-active-add');
+    });
+  }
+
+  if (btnConfirm && realForm && valInput && reasonInput) {
+    btnConfirm.addEventListener('click', () => {
+      const rawVal = parseInt(valInput.value, 10);
+      if (isNaN(rawVal) || rawVal <= 0) {
+        alert('Please enter a valid positive quantity.');
+        valInput.focus();
+        return;
+      }
+      const reason = (reasonInput.value || '').trim();
+      if (!reason) {
+        alert('Please enter a reason or reference for this adjustment.');
+        reasonInput.focus();
+        return;
+      }
+      realQty.value = stockDirection * rawVal;
+      realReason.value = reason;
+      realForm.submit();
+    });
+  }
+
+  // 9. Keyboard Shortcut (Ctrl+S or Cmd+S to submit main form)
+  window.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+      const activeForm = document.getElementById('product-main-form');
+      if (activeForm && (!modalBackdrop || !modalBackdrop.classList.contains('is-open'))) {
+        e.preventDefault();
+        activeForm.requestSubmit();
+      }
+    }
+  });
+})();
+</script>
+{% endblock %}
